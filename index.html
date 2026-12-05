@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Envio de bases · MVP</title>
+<!--
+  Página estática de upload (um arquivo só). Configure as 2 constantes abaixo:
+  - SUPABASE_URL: Project URL (Settings > API)
+  - SUPABASE_PUBLISHABLE_KEY: publishable key (sb_publishable_...) ou a anon key legada.
+  Essas duas são públicas por design; a segurança vem das policies RLS.
+  NUNCA coloque aqui a service_role/secret key nem a senha do banco.
+-->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+        integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+        crossorigin="anonymous"></script>
+<style>
+  :root { --ink:#1C1B19; --bg:#F4F0EE; --card:#FFFFFF; --gold:#C6AA76; --gold-dk:#805606; --muted:#6b665f; --line:#E0D9C2; --err:#9b2c1a; --ok:#2f6b3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  main { max-width: 680px; margin: 48px auto; padding: 0 20px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing:-.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin-bottom:20px; }
+  label { display:block; font-weight:600; margin-bottom:6px; }
+  input[type=email] { width:100%; padding:12px; font-size:1rem; border:1px solid #cfc8bd; border-radius:8px; }
+  button { background:var(--ink); color:#fff; border:0; border-radius:8px; padding:12px 18px; font-size:1rem; cursor:pointer; margin-top:12px; }
+  button.link { background:none; color:var(--gold-dk); padding:0; margin:0; text-decoration:underline; font-size:.95rem; }
+  button:disabled { opacity:.5; cursor:default; }
+  #drop { border:2px dashed var(--gold); border-radius:12px; padding:40px 20px; text-align:center; cursor:pointer; transition: background .15s; }
+  #drop.over { background:#faf6ec; }
+  #drop strong { display:block; font-size:1.1rem; margin-bottom:4px; }
+  .hint { color:var(--muted); font-size:.9rem; }
+  ul { list-style:none; padding:0; margin:12px 0 0; }
+  li { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid #f0ebe2; font-size:.95rem; word-break:break-all; }
+  li span.st { white-space:nowrap; color:var(--muted); }
+  li.ok span.st { color:var(--ok); } li.err span.st { color:var(--err); }
+  .msg { margin-top:12px; font-size:.95rem; } .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .hidden { display:none; }
+  .rule { border-left:3px solid var(--gold); padding-left:12px; font-size:.92rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Envio de bases</h1>
+  <p class="sub">Área privada para o MVP. Só e-mails autorizados conseguem entrar.</p>
+
+  <!-- LOGIN -->
+  <section id="login" class="card hidden">
+    <form id="loginForm">
+      <label for="email">Seu e-mail</label>
+      <input id="email" type="email" required autocomplete="email" placeholder="voce@empresa.com">
+      <button id="loginBtn" type="submit">Receber link de acesso</button>
+    </form>
+    <p id="loginMsg" class="msg"></p>
+    <p class="hint">Enviamos um link de acesso para o seu e-mail. Abra o link neste mesmo navegador.</p>
+  </section>
+
+  <!-- UPLOAD -->
+  <section id="app" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div>Conectado como <strong id="who"></strong></div>
+        <button class="link" id="logout" type="button">Sair</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="drop" tabindex="0" role="button" aria-label="Selecionar arquivos">
+        <strong>Arraste os arquivos aqui</strong>
+        <span class="hint">ou clique para escolher · CSV, XLSX, XLS, ZIP, JSON, Parquet · até 50 MB por arquivo</span>
+      </div>
+      <input id="file" type="file" multiple class="hidden"
+             accept=".csv,.xlsx,.xls,.zip,.json,.parquet">
+      <ul id="queue"></ul>
+      <p class="rule" style="margin-top:16px">Lembrete: nada de nome, e-mail ou telefone de clientes. Use o ID de cliente com hash, igual em todos os arquivos. Arquivos acima de 50 MB: zipar ou dividir por período.</p>
+    </div>
+
+    <div class="card">
+      <div class="row"><strong>Arquivos já enviados</strong><button class="link" id="refresh" type="button">Atualizar</button></div>
+      <ul id="files"></ul>
+    </div>
+  </section>
+
+  <!-- NÃO AUTORIZADO -->
+  <section id="denied" class="card hidden">
+    <p class="msg err">Este e-mail não está autorizado a enviar arquivos. Fale com o responsável pelo projeto.</p>
+    <button class="link" id="logout2" type="button">Sair</button>
+  </section>
+</main>
+
+<script>
+  // ===== Configuração (valores públicos) =====
+  const SUPABASE_URL = "https://rdlwlixpeblzgncelgbt.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bluJWZgQQs9kngHpHAwMdg_9AQYdZFq";
+  const BUCKET = "fdc-uploads";
+  const MAX_BYTES = 50 * 1024 * 1024;
+  // ===========================================
+
+  const TYPES = {
+    csv: "text/csv",
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    xls: "application/vnd.ms-excel",
+    zip: "application/zip",
+    json: "application/json",
+    parquet: "application/vnd.apache.parquet",
+  };
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => ["login", "app", "denied"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  let user = null;
+
+  function setMsg(el, text, kind) { el.textContent = text; el.className = "msg " + (kind || ""); }
+
+  function safeName(name) {
+    return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+               .replace(/[^A-Za-z0-9._-]+/g, "_").replace(/_+/g, "_").slice(0, 150);
+  }
+  function stamp() {
+    const d = new Date(), p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  }
+  function fmtSize(b) { return b > 1048576 ? (b/1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b/1024)) + " KB"; }
+
+  async function render(session) {
+    user = session?.user || null;
+    if (!user) { show("login"); return; }
+    // Confere se o e-mail está na allowlist (RLS só devolve a própria linha).
+    const { data, error } = await sb.from("upload_allowlist").select("email").maybeSingle();
+    if (error || !data) { show("denied"); return; }
+    $("who").textContent = user.email;
+    show("app");
+    listFiles();
+  }
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim().toLowerCase();
+    $("loginBtn").disabled = true;
+    setMsg($("loginMsg"), "Enviando…");
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname },
+    });
+    $("loginBtn").disabled = false;
+    if (error) {
+      // Para e-mails fora da allowlist o hook do Supabase recusa a criação do usuário.
+      setMsg($("loginMsg"), "Não foi possível enviar o link. Confira se o e-mail está autorizado e tente de novo em alguns minutos.", "err");
+      console.warn(error);
+    } else {
+      setMsg($("loginMsg"), "Pronto! Confira sua caixa de entrada (e o spam) e clique no link.", "ok");
+    }
+  });
+
+  async function logout() { await sb.auth.signOut(); show("login"); }
+  $("logout").onclick = logout; $("logout2").onclick = logout;
+
+  // Drag and drop
+  const drop = $("drop"), input = $("file");
+  drop.addEventListener("click", () => input.click());
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") input.click(); });
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => uploadAll(e.dataTransfer.files));
+  input.addEventListener("change", () => { uploadAll(input.files); input.value = ""; });
+
+  function queueItem(name) {
+    const li = document.createElement("li");
+    const n = document.createElement("span"); n.textContent = name;
+    const st = document.createElement("span"); st.className = "st"; st.textContent = "na fila";
+    li.append(n, st); $("queue").prepend(li);
+    return { li, st };
+  }
+
+  async function uploadAll(fileList) {
+    if (!user) return;
+    for (const f of Array.from(fileList)) {
+      const item = queueItem(f.name);
+      const ext = (f.name.split(".").pop() || "").toLowerCase();
+      if (!TYPES[ext]) { item.li.className = "err"; item.st.textContent = "tipo não aceito"; continue; }
+      if (f.size > MAX_BYTES) { item.li.className = "err"; item.st.textContent = "acima de 50 MB (zipar ou dividir)"; continue; }
+      item.st.textContent = "enviando… " + fmtSize(f.size);
+      const path = `${user.id}/${stamp()}_${safeName(f.name)}`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, f, { contentType: TYPES[ext], upsert: false });
+      if (error) { item.li.className = "err"; item.st.textContent = "erro: " + (error.message || "falha no envio"); console.warn(error); }
+      else { item.li.className = "ok"; item.st.textContent = "enviado ✓"; }
+    }
+    listFiles();
+  }
+
+  async function listFiles() {
+    const ul = $("files"); ul.textContent = "";
+    const { data, error } = await sb.storage.from(BUCKET).list(user.id, { limit: 200, sortBy: { column: "created_at", order: "desc" } });
+    if (error) { const li = document.createElement("li"); li.textContent = "Não foi possível listar os arquivos."; ul.append(li); return; }
+    const files = (data || []).filter(o => o.id);
+    if (!files.length) { const li = document.createElement("li"); li.textContent = "Nenhum arquivo enviado ainda."; ul.append(li); return; }
+    for (const o of files) {
+      const li = document.createElement("li");
+      const n = document.createElement("span"); n.textContent = o.name;
+      const s = document.createElement("span"); s.className = "st";
+      s.textContent = fmtSize(o.metadata?.size || 0) + " · " + new Date(o.created_at).toLocaleString("pt-BR");
+      li.append(n, s); ul.append(li);
+    }
+  }
+  $("refresh").onclick = listFiles;
+
+  sb.auth.onAuthStateChange((_event, session) => { setTimeout(() => render(session), 0); });
+  sb.auth.getSession().then(({ data }) => render(data.session));
+</script>
+</body>
+</html>
