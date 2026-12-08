@@ -83,10 +83,10 @@
     <div class="card">
       <div id="drop" tabindex="0" role="button" aria-label="Selecionar arquivos">
         <strong>Arraste os arquivos aqui</strong>
-        <span class="hint">ou clique para escolher · CSV, XLSX, XLS, ZIP, JSON, Parquet · até 50 MB por arquivo</span>
+        <span class="hint">ou clique para escolher · CSV, XLSX, XLS, PDF, ZIP, JSON, Parquet · até 50 MB por arquivo</span>
       </div>
       <input id="file" type="file" multiple class="hidden"
-             accept=".csv,.xlsx,.xls,.zip,.json,.parquet">
+             accept=".csv,.xlsx,.xls,.pdf,.zip,.json,.parquet">
       <ul id="queue"></ul>
       <p class="rule" style="margin-top:16px">Lembrete: nada de nome, e-mail ou telefone de clientes. Use o ID de cliente com hash, igual em todos os arquivos. Arquivos acima de 50 MB: zipar ou dividir por período.</p>
     </div>
@@ -116,6 +116,7 @@
     csv: "text/csv",
     xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     xls: "application/vnd.ms-excel",
+    pdf: "application/pdf",
     zip: "application/zip",
     json: "application/json",
     parquet: "application/vnd.apache.parquet",
