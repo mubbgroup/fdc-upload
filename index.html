@@ -24,7 +24,7 @@
   .sub { color: var(--muted); margin: 0 0 28px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin-bottom:20px; }
   label { display:block; font-weight:600; margin-bottom:6px; }
-  input[type=email] { width:100%; padding:12px; font-size:1rem; border:1px solid #cfc8bd; border-radius:8px; }
+  input[type=email], #code { width:100%; padding:12px; font-size:1rem; border:1px solid #cfc8bd; border-radius:8px; }
   button { background:var(--ink); color:#fff; border:0; border-radius:8px; padding:12px 18px; font-size:1rem; cursor:pointer; margin-top:12px; }
   button.link { background:none; color:var(--gold-dk); padding:0; margin:0; text-decoration:underline; font-size:.95rem; }
   button:disabled { opacity:.5; cursor:default; }
@@ -38,6 +38,7 @@
   li.ok span.st { color:var(--ok); } li.err span.st { color:var(--err); }
   .msg { margin-top:12px; font-size:.95rem; } .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
   .row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  #code { font-size:1.6rem; letter-spacing:.35em; text-align:center; font-variant-numeric: tabular-nums; }
   .hidden { display:none; }
   .rule { border-left:3px solid var(--gold); padding-left:12px; font-size:.92rem; color:var(--muted); }
 </style>
@@ -47,15 +48,27 @@
   <h1>Envio de bases</h1>
   <p class="sub">Área privada para o MVP. Só e-mails autorizados conseguem entrar.</p>
 
-  <!-- LOGIN -->
+  <!-- LOGIN (código por e-mail) -->
   <section id="login" class="card hidden">
-    <form id="loginForm">
+    <form id="emailForm">
       <label for="email">Seu e-mail</label>
       <input id="email" type="email" required autocomplete="email" placeholder="voce@empresa.com">
-      <button id="loginBtn" type="submit">Receber link de acesso</button>
+      <button id="sendBtn" type="submit">Enviar código</button>
+      <p class="hint">Vamos mandar um código de acesso para o seu e-mail.</p>
+    </form>
+    <form id="codeForm" class="hidden">
+      <p>Enviamos um código para <strong id="sentTo"></strong>. Digite abaixo:</p>
+      <label for="code">Código de acesso</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required placeholder="000000">
+      <button id="verifyBtn" type="submit">Entrar</button>
+      <p class="hint">
+        <button class="link" id="resend" type="button">Reenviar código</button>
+        &nbsp;·&nbsp;
+        <button class="link" id="changeEmail" type="button">Trocar e-mail</button>
+      </p>
+      <p class="hint">Não chegou? Confira o spam/lixo eletrônico. O código vale por pouco tempo.</p>
     </form>
     <p id="loginMsg" class="msg"></p>
-    <p class="hint">Enviamos um link de acesso para o seu e-mail. Abra o link neste mesmo navegador.</p>
   </section>
 
   <!-- UPLOAD -->
@@ -108,6 +121,14 @@
     parquet: "application/vnd.apache.parquet",
   };
 
+  // Erro vindo de link antigo/expirado (ex.: #error=access_denied&error_code=otp_expired)
+  const URL_ERROR = (() => {
+    const params = new URLSearchParams(window.location.hash.replace(/^#/, "") + "&" + window.location.search.replace(/^\?/, ""));
+    const err = params.get("error"), code = params.get("error_code");
+    if (!err && !code) return null;
+    return code || err;
+  })();
+
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
@@ -139,26 +160,88 @@
     listFiles();
   }
 
-  $("loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = $("email").value.trim().toLowerCase();
-    $("loginBtn").disabled = true;
-    setMsg($("loginMsg"), "Enviando…");
+  // ===== Login por código (OTP) =====
+  // Links mágicos são "consumidos" por scanners de e-mail corporativo (ex.: Microsoft 365),
+  // então o login usa o código digitado. Links antigos ainda funcionam (detectSessionInUrl).
+  let pendingEmail = "";
+
+  function showEmailStep() {
+    $("codeForm").classList.add("hidden");
+    $("emailForm").classList.remove("hidden");
+    $("code").value = "";
+  }
+  function showCodeStep(email) {
+    $("sentTo").textContent = email;
+    $("emailForm").classList.add("hidden");
+    $("codeForm").classList.remove("hidden");
+    $("code").focus();
+  }
+
+  function friendlySendError(error) {
+    const msg = (error && (error.message || "")).toLowerCase();
+    const code = (error && error.code) || "";
+    const status = error && error.status;
+    if (status === 429 || code.includes("rate_limit") || msg.includes("rate limit") || msg.includes("security purposes"))
+      return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+    if (status === 403 || status === 422 || msg.includes("não autorizado") || msg.includes("not allowed") || msg.includes("signups not allowed") || code.includes("hook"))
+      return "Este e-mail não está autorizado. Confira se digitou o e-mail certo ou fale com o responsável pelo projeto.";
+    if (msg.includes("invalid") && msg.includes("email"))
+      return "E-mail inválido. Confira e tente de novo.";
+    return "Não foi possível enviar o código agora. Tente de novo em alguns minutos.";
+  }
+
+  async function sendCode(email) {
+    $("sendBtn").disabled = true; $("resend").disabled = true;
+    setMsg($("loginMsg"), "Enviando código…");
     const { error } = await sb.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin + window.location.pathname },
+      options: {
+        shouldCreateUser: true,
+        // inofensivo: se o e-mail ainda tiver link, ele volta para esta página
+        emailRedirectTo: window.location.origin + window.location.pathname,
+      },
     });
-    $("loginBtn").disabled = false;
-    if (error) {
-      // Para e-mails fora da allowlist o hook do Supabase recusa a criação do usuário.
-      setMsg($("loginMsg"), "Não foi possível enviar o link. Confira se o e-mail está autorizado e tente de novo em alguns minutos.", "err");
-      console.warn(error);
-    } else {
-      setMsg($("loginMsg"), "Pronto! Confira sua caixa de entrada (e o spam) e clique no link.", "ok");
-    }
+    $("sendBtn").disabled = false; $("resend").disabled = false;
+    if (error) { console.warn(error); setMsg($("loginMsg"), friendlySendError(error), "err"); return false; }
+    pendingEmail = email;
+    showCodeStep(email);
+    setMsg($("loginMsg"), "Código enviado! Confira sua caixa de entrada (e o spam).", "ok");
+    return true;
+  }
+
+  $("emailForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim().toLowerCase();
+    if (email) await sendCode(email);
   });
 
-  async function logout() { await sb.auth.signOut(); show("login"); }
+  $("codeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = $("code").value.replace(/\D/g, "");
+    if (token.length < 6 || token.length > 10) {
+      setMsg($("loginMsg"), "Digite o código de 6 dígitos que chegou no e-mail.", "err"); return;
+    }
+    $("verifyBtn").disabled = true;
+    setMsg($("loginMsg"), "Verificando…");
+    const { data, error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: "email" });
+    $("verifyBtn").disabled = false;
+    if (error) {
+      console.warn(error);
+      const st = error.status;
+      setMsg($("loginMsg"), st === 429
+        ? "Muitas tentativas. Aguarde alguns minutos e tente de novo."
+        : "Código inválido ou expirado. Confira os números ou clique em “Reenviar código”.", "err");
+      return;
+    }
+    setMsg($("loginMsg"), "");
+    render(data.session);
+  });
+
+  $("code").addEventListener("input", () => { $("code").value = $("code").value.replace(/\D/g, "").slice(0, 10); });
+  $("resend").onclick = () => { if (pendingEmail) sendCode(pendingEmail); };
+  $("changeEmail").onclick = () => { pendingEmail = ""; setMsg($("loginMsg"), ""); showEmailStep(); $("email").focus(); };
+
+  async function logout() { await sb.auth.signOut(); showEmailStep(); setMsg($("loginMsg"), ""); show("login"); }
   $("logout").onclick = logout; $("logout2").onclick = logout;
 
   // Drag and drop
@@ -209,6 +292,13 @@
     }
   }
   $("refresh").onclick = listFiles;
+
+  if (URL_ERROR) {
+    setMsg($("loginMsg"), URL_ERROR === "otp_expired"
+      ? "Esse link de acesso expirou ou já foi usado (alguns e-mails corporativos abrem o link antes de você). Sem problema: digite seu e-mail abaixo para receber um código."
+      : "Não foi possível entrar pelo link. Digite seu e-mail abaixo para receber um código de acesso.", "err");
+    history.replaceState(null, "", window.location.pathname);
+  }
 
   sb.auth.onAuthStateChange((_event, session) => { setTimeout(() => render(session), 0); });
   sb.auth.getSession().then(({ data }) => render(data.session));
