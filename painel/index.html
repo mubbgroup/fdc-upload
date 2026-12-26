@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://rdlwlixpeblzgncelgbt.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Painel de gestão</title>
+<!-- Nenhum dado fica neste arquivo. Os números vêm do servidor, só depois da entrada, e o servidor confere a permissão em cada pedido. -->
+<link rel="stylesheet" href="painel.css">
+<script defer src="vendor/supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
+<script defer src="painel.js"></script>
+</head>
+<body>
+<div class="gate" id="gate"><div class="card">
+<h1>Painel de gestão</h1>
+<div id="g-wait"><p class="lead">Abrindo…</p></div>
+<form id="g-email" class="form" hidden novalidate>
+<p class="lead" style="margin:0">Área privada. Só os e-mails liberados entram.</p>
+<label for="email">E-mail do trabalho<input id="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></label>
+<button class="b go" id="send">Enviar código</button></form>
+<form id="g-code" class="form" hidden novalidate>
+<p>Se <b id="to"></b> estiver liberado, um código chega nesse e-mail em instantes.</p>
+<label for="code">Código<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+<button class="b go" id="enter">Entrar</button>
+<div class="acts" style="margin:0;gap:18px"><button class="lnk" type="button" id="again">Pedir outro código</button><button class="lnk" type="button" id="other">Trocar o e-mail</button></div>
+<p class="meta">Não chegou? Veja o lixo eletrônico. O código vale por pouco tempo e nunca é pedido por mensagem ou telefone.</p></form>
+<div id="g-no" hidden><p>Este e-mail não tem acesso ao painel. Fale com quem administra o painel.</p><div class="acts"><button class="b" type="button" id="leave">Sair</button></div></div>
+<p class="msg" id="g-msg" role="status"></p>
+</div></div>
+<div id="app" hidden>
+<header class="top"><div class="strip"><span id="who"></span><span>Acesso: <b>Manager</b></span><i></i><button type="button" data-a="out">Sair</button></div>
+<div class="head"><div class="brand" id="brand"></div><nav id="nav" aria-label="Áreas"></nav><button class="cta" data-a="novaAcao">Nova ação</button></div></header>
+<main id="main" tabindex="-1"></main>
+</div>
+<input type="file" id="file" multiple hidden accept=".csv,.xlsx,.xls,.pdf,.zip,.json,.parquet">
+<div id="toast" role="status" hidden></div>
+<noscript><p>Este painel precisa de JavaScript.</p></noscript>
+</body>
+</html>

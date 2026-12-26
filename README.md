@@ -7,3 +7,11 @@ Página estática de envio de arquivos (login por link mágico + arrastar e solt
 - Nenhum dado é armazenado neste repositório.
 
 Hospedado via GitHub Pages (branch `main`, pasta raiz).
+
+## painel/
+
+Painel de gestão, em `/painel/`. A página não traz nenhum dado: os números vêm das funções `painel_*` do Supabase, depois da entrada por código enviado ao e-mail.
+
+- O servidor confere em cada pedido a sessão, a lista de e-mails liberados e o nível.
+- Sem scripts de terceiros: a biblioteca do Supabase e as fontes ficam nesta pasta.
+- Nunca coloque aqui número de loja, nome, e-mail, telefone, senha ou chave secreta.
