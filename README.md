@@ -15,3 +15,10 @@ Painel de gestão, em `/painel/`. A página não traz nenhum dado: os números v
 - O servidor confere em cada pedido a sessão, a lista de e-mails liberados e o nível.
 - Sem scripts de terceiros: a biblioteca do Supabase e as fontes ficam nesta pasta.
 - Nunca coloque aqui número de loja, nome, e-mail, telefone, senha ou chave secreta.
+
+## loja/
+
+Painel da loja, em `/loja/`. Abre só pelo link pessoal que a pessoa recebe no chat. A página não traz nenhum dado: os números vêm da função `painel-loja` do Supabase, que confere a permissão em cada pedido.
+
+- Sem senha e sem scripts de terceiros. Cada celular assina os próprios pedidos com uma chave que não sai dele.
+- Nunca coloque aqui número de loja, nome, e-mail, telefone, senha ou chave secreta.
