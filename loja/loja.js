@@ -176,7 +176,7 @@ async function tour() {
     { q: '.ab0 h2', t: 'Seu dia em uma frase', p: 'Abra e já saiba como a loja está. O detalhe fica logo abaixo.' },
     { q: '#parc .card', t: 'O que pedir para mim', p: `Escolha o momento do turno, copie o pedido e mande ${noChat()}.` },
     { q: '.brf', t: 'Pronto para ler com o time', p: 'O texto do briefing sai dos dados da loja. Copie e ajuste do seu jeito.' },
-    { q: '#nav', t: 'Os números da sua loja', p: 'Resultado, reservas e avaliações ficam aqui embaixo. Para rever a abertura, toque na sua inicial, no alto.' }].filter(p => document.querySelector(p.q)));
+    { q: '#nav', t: 'Os números da sua loja', p: 'Resultado, reservas e avaliações ficam aqui embaixo. Para rever a abertura ou este tour, toque no botão Guia, no alto.' }].filter(p => document.querySelector(p.q)));
 }
 // O que pedir no chat em cada parte do turno. Os três momentos usam pedidos que o robô já entende.
 const PEDE = [['Antes de abrir', [['briefing da equipe', 'Um resumo curto para ler com o time'], ['bom dia', 'O que vai bem e até 3 pontos de atenção']]], ['No turno', [['Como estão minhas reservas?', 'O mês contra o ano passado'], ['O que puxou o custo da mercadoria?', 'A conta que mais pesou']]], ['No fechamento', [['O que mudou nas avaliações?', 'O que os clientes elogiam e o que incomoda'], ['tarefas', 'O que a gestão pediu e está em aberto']]]];
@@ -270,10 +270,15 @@ function mostra(topo) {
 }
 function acesso() {
   const v = new Date(EU.vence);
-  $('folha').innerHTML = `<div class="fl"><h2>${esc(EU.nome)}</h2><p class="lead">Você vê só os números de ${esc(D.loja)}.</p><p>${tg ? 'Este acesso vem do Telegram.' : guardou ? `Este celular fica conectado até ${v.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}. Não precisa de código até lá.` : 'Esta janela é anônima. O acesso termina quando você fechar.'}</p><button class="b" data-a="rever">Ver a abertura</button><button class="b" data-a="retour">Fazer o tour</button><p class="meta">Celular emprestado? Saia antes de devolver.</p><button class="b go" data-a="sair">Sair deste celular</button><button class="b" data-a="fecha">Fechar</button></div>`;
-  $('folha').showModal();
+  $('folha').innerHTML = `<div class="fl"><h2>${esc(EU.nome)}</h2><p class="lead">Você vê só os números de ${esc(D.loja)}.</p><p>${tg ? 'Este acesso vem do Telegram.' : guardou ? `Este celular fica conectado até ${v.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}. Não precisa de código até lá.` : 'Esta janela é anônima. O acesso termina quando você fechar.'}</p><p class="meta">Celular emprestado? Saia antes de devolver.</p><button class="b go" data-a="sair">Sair deste celular</button><button class="b" data-a="fecha">Fechar</button></div>`;
+  $('folha').setAttribute('aria-label', 'Seu acesso'); $('folha').showModal();
+}
+function guia() {
+  $('folha').innerHTML = '<div class="fl"><h2>Guia</h2><p class="lead">Reveja quando quiser. Nada do que você já fez muda.</p><button class="b" data-a="rever">Ver a abertura</button><button class="b" data-a="retour">Fazer o tour</button><button class="b" data-a="fecha">Fechar</button></div>';
+  $('folha').setAttribute('aria-label', 'Guia'); $('folha').showModal();
 }
 const A = {
+  guia,
   copia: async () => { const t = [...$('brf').children].map(p => p.textContent).join('\n'); try { await navigator.clipboard.writeText(t); $('bcopia').textContent = 'Copiado' } catch { const r = document.createRange(); r.selectNodeContents($('brf')); getSelection().removeAllRanges(); getSelection().addRange(r); $('bcopia').textContent = 'Selecionei o texto, agora copie' } setTimeout(() => { if ($('bcopia')) $('bcopia').textContent = 'Copiar resumo' }, 4000) },
   tela: i => { tela = i; mostra(1) }, momento: i => { momento = +i; const y = scrollY; mostra(); scrollTo(0, y); document.querySelector(`[data-a="momento"][data-i="${i}"]`)?.focus({ preventScroll: true }) },
   pedido: async (i, b) => { const [m, n] = i.split('-').map(Number); try { await navigator.clipboard.writeText(PEDE[m][1][n][0]); b.textContent = 'Copiado' } catch { getSelection().selectAllChildren(b.closest('li').querySelector('b')); b.textContent = 'Copie o texto' } setTimeout(() => { if (b.isConnected) b.textContent = 'Copiar' }, 2500) },
