@@ -2,78 +2,73 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rdlwlixpeblzgncelgbt.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://rdlwlixpeblzgncelgbt.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Envio de bases · MVP</title>
+<meta name="theme-color" content="#ffffff">
+<title>Envio de bases</title>
 <!--
   Página estática de envio. O endereço do projeto e a chave publicável ficam em envio.js e são públicos por design;
   a segurança vem das regras de acesso (RLS) no Supabase. NUNCA coloque aqui a chave secreta nem a senha do banco.
 -->
 <script src="https.js"></script>
+<script src="tema.js?v=1"></script>
 <script defer src="painel/vendor/supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
-<script defer src="envio.js?v=2"></script>
-<link rel="stylesheet" href="envio.css?v=1">
+<script defer src="envio.js?v=3"></script>
+<link rel="stylesheet" href="visual.css?v=1">
+<link rel="stylesheet" href="envio.css?v=2">
 </head>
 <body>
+<header class="topo"><span class="marca" role="img" aria-label="Fogo Brain"></span><button type="button" class="bt-tema" id="bt-tema"></button></header>
 <main>
-  <h1>Envio de bases</h1>
-  <p class="sub">Área privada para o MVP. Só e-mails autorizados conseguem entrar.</p>
+  <div class="abre"><h1>Envio de bases</h1>
+  <p class="lead">Área privada. Só e-mails autorizados conseguem entrar.</p></div>
 
   <!-- LOGIN (código por e-mail) -->
   <section id="login" class="card hidden">
     <form id="emailForm">
-      <label for="email">Seu e-mail</label>
-      <input id="email" type="email" required autocomplete="email" placeholder="voce@empresa.com">
-      <button id="sendBtn" type="submit">Enviar código</button>
-      <p class="hint">Vamos mandar um código de acesso para o seu e-mail.</p>
+      <label for="email">Seu e-mail
+      <input class="cp" id="email" type="email" required autocomplete="email" placeholder="voce@empresa.com"></label>
+      <button class="b go" id="sendBtn" type="submit">Enviar código</button>
+      <p class="meta">Vamos mandar um código de acesso para o seu e-mail.</p>
     </form>
     <form id="codeForm" class="hidden">
       <p>Enviamos um código para <strong id="sentTo"></strong>. Digite abaixo:</p>
-      <label for="code">Código de acesso</label>
-      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required placeholder="000000">
-      <button id="verifyBtn" type="submit">Entrar</button>
-      <p class="hint">
-        <button class="link" id="resend" type="button">Reenviar código</button>
-        &nbsp;·&nbsp;
-        <button class="link" id="changeEmail" type="button">Trocar e-mail</button>
-      </p>
-      <p class="hint">Não chegou? Confira o spam/lixo eletrônico. O código vale por pouco tempo.</p>
+      <label for="code">Código de acesso
+      <input class="cp cod" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required placeholder="000000"></label>
+      <button class="b go" id="verifyBtn" type="submit">Entrar</button>
+      <div class="acts"><button class="lnk" id="resend" type="button">Reenviar código</button><button class="lnk" id="changeEmail" type="button">Trocar e-mail</button></div>
+      <p class="meta">Não chegou? Confira o lixo eletrônico. O código vale por pouco tempo.</p>
     </form>
-    <p id="loginMsg" class="msg"></p>
+    <p id="loginMsg" class="msg" role="status"></p>
   </section>
 
   <!-- UPLOAD -->
   <section id="app" class="hidden">
-    <div class="card">
-      <div class="row">
-        <div>Conectado como <strong id="who"></strong></div>
-        <button class="link" id="logout" type="button">Sair</button>
-      </div>
-    </div>
+    <div class="row conta"><div>Conectado como <strong id="who"></strong></div><button class="lnk" id="logout" type="button">Sair</button></div>
 
     <div class="card">
       <div id="drop" tabindex="0" role="button" aria-label="Selecionar arquivos">
-        <strong>Arraste os arquivos aqui</strong>
-        <span class="hint">ou clique para escolher · CSV, XLSX, XLS, PDF, ZIP, JSON, Parquet · até 50 MB por arquivo</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><strong>Arraste os arquivos aqui ou toque para escolher</strong>
+        <span class="meta">CSV, XLSX, XLS, PDF, ZIP, JSON ou Parquet, até 50 MB cada</span>
       </div>
       <input id="file" type="file" multiple class="hidden"
              accept=".csv,.xlsx,.xls,.pdf,.zip,.json,.parquet">
-      <ul id="queue"></ul>
-      <p class="rule mt">Lembrete: nada de nome, e-mail ou telefone de clientes. Use o ID de cliente com hash, igual em todos os arquivos. Arquivos acima de 50 MB: zipar ou dividir por período.</p>
+      <ul id="queue" class="lista" aria-live="polite" aria-label="Envio de agora"></ul>
+      <p class="lembra"><b>Nada de nome, e-mail ou telefone de clientes.</b> Use o ID de cliente com hash, igual em todos os arquivos. Arquivos acima de 50 MB: zipar ou dividir por período.</p>
     </div>
 
     <div class="card">
-      <div class="row"><strong>Arquivos já enviados</strong><button class="link" id="refresh" type="button">Atualizar</button></div>
-      <ul id="files"></ul>
+      <div class="row"><h2>Arquivos já enviados</h2><button class="lnk" id="refresh" type="button">Atualizar</button></div>
+      <ul id="files" class="lista"></ul>
     </div>
   </section>
 
   <!-- NÃO AUTORIZADO -->
   <section id="denied" class="card hidden">
     <p class="msg err">Este e-mail não está autorizado a enviar arquivos. Fale com o responsável pelo projeto.</p>
-    <button class="link" id="logout2" type="button">Sair</button>
+    <button class="lnk" id="logout2" type="button">Sair</button>
   </section>
 </main>
 

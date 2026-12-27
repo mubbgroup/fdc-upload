@@ -62,7 +62,7 @@ function stamp() {
   const d = new Date(), p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
-function fmtSize(b) { return b > 1048576 ? (b/1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b/1024)) + " KB"; }
+function fmtSize(b) { return b > 1048576 ? (b/1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b/1024)) + " KB"; }
 
 async function render(session) {
   user = session?.user || null;
@@ -162,7 +162,7 @@ $("logout").onclick = logout; $("logout2").onclick = logout;
 // Drag and drop
 const drop = $("drop"), input = $("file");
 drop.addEventListener("click", () => input.click());
-drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") input.click(); });
+drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
 ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", (e) => uploadAll(e.dataTransfer.files));
@@ -202,7 +202,7 @@ async function listFiles() {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.textContent = o.name;
     const s = document.createElement("span"); s.className = "st";
-    s.textContent = fmtSize((o.kb || 0) * 1024) + " · " + new Date(o.em).toLocaleString("pt-BR");
+    s.textContent = fmtSize((o.kb || 0) * 1024) + " · " + new Date(o.em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
     li.append(n, s); ul.append(li);
   }
 }
