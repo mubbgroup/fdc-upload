@@ -1,0 +1,26 @@
+:root { --ink:#1C1B19; --bg:#F4F0EE; --card:#FFFFFF; --gold:#C6AA76; --gold-dk:#805606; --muted:#6b665f; --line:#E0D9C2; --err:#9b2c1a; --ok:#2f6b3a; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+main { max-width: 680px; margin: 48px auto; padding: 0 20px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing:-.01em; }
+.sub { color: var(--muted); margin: 0 0 28px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin-bottom:20px; }
+label { display:block; font-weight:600; margin-bottom:6px; }
+input[type=email], #code { width:100%; padding:12px; font-size:1rem; border:1px solid #cfc8bd; border-radius:8px; }
+button { background:var(--ink); color:#fff; border:0; border-radius:8px; padding:12px 18px; font-size:1rem; cursor:pointer; margin-top:12px; }
+button.link { background:none; color:var(--gold-dk); padding:0; margin:0; text-decoration:underline; font-size:.95rem; }
+button:disabled { opacity:.5; cursor:default; }
+#drop { border:2px dashed var(--gold); border-radius:12px; padding:40px 20px; text-align:center; cursor:pointer; transition: background .15s; }
+#drop.over { background:#faf6ec; }
+#drop strong { display:block; font-size:1.1rem; margin-bottom:4px; }
+.hint { color:var(--muted); font-size:.9rem; }
+ul { list-style:none; padding:0; margin:12px 0 0; }
+li { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid #f0ebe2; font-size:.95rem; word-break:break-all; }
+li span.st { white-space:nowrap; color:var(--muted); }
+li.ok span.st { color:var(--ok); } li.err span.st { color:var(--err); }
+.msg { margin-top:12px; font-size:.95rem; } .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+.row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+#code { font-size:1.6rem; letter-spacing:.35em; text-align:center; font-variant-numeric: tabular-nums; }
+.hidden { display:none; }
+.rule { border-left:3px solid var(--gold); padding-left:12px; font-size:.92rem; color:var(--muted); }
+.rule.mt { margin-top:16px; }
