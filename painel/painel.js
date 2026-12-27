@@ -127,10 +127,11 @@ async function abertura() {
       { t: 'E você comanda tudo daqui.', p: 'Veja onde agir, mande a tarefa para a loja e acompanhe a resposta. O Brain sugere, a decisão é sua.', y: -.1, z: .98, b: .72, g: [1, 2, 3, 4, 5] }],
     fim: [['tour', 'Conhecer as funções'], ['painel', 'Ir direto ao painel']]
   });
-  if (!D || r === 'sair') return; JA_VIU(VIU, 1); if (r === 'tour') setTimeout(tour, 700); else toast('Para rever a abertura ou o tour, toque na sua inicial, no alto.');
+  if (!D || r === 'sair') return; JA_VIU(VIU, 1); if (r === 'tour') setTimeout(tour, 700); else toast(`Para rever a abertura ou o tour, ${noGuia()}.`);
 }
+const noGuia = () => IAC.matches ? 'toque no botão de play, no alto, ao lado do fundo claro e escuro' : 'use o botão Guia, no alto';
 async function tour() {
-  if (!D) return; if (F.v !== 'visao' || F.loja !== 'brasil_total' || S.tela) { S.tela = ''; vai({ v: 'visao', loja: 'brasil_total' }); await new Promise(r => setTimeout(r, 80)) } S.abre.ia = false; desenhaIA(); fechaTudo();
+  if (!D) return; const volta = { ...F }; if (F.v !== 'visao' || F.loja !== 'brasil_total' || S.tela) { S.tela = ''; vai({ v: 'visao', loja: 'brasil_total' }); await new Promise(r => setTimeout(r, 80)) } S.abre.ia = false; desenhaIA(); fechaTudo();
   const g = Object.keys(D.recebe || {}).length, cel = IAC.matches;
   await TOUR([
     { q: '#main .ab0 h1', t: 'A resposta vem primeiro', p: 'Toda tela abre com uma frase que já diz o resultado. O detalhe fica logo abaixo.' },
@@ -138,7 +139,8 @@ async function tour() {
     { q: cel ? '#filtros .rec' : '#filtros', t: 'Escolha o que quer ver', p: 'Rede ou uma loja, período e comparação. A tela inteira acompanha.' },
     { q: '#bt-ia', t: `Pergunte ao ${D.marca}`, p: 'Escreva como falaria. A resposta traz os números usados, a fonte e as ressalvas.' },
     { q: `#nav [data-i="acoes"]`, t: 'Mande tarefas para as lojas', p: g ? 'A tarefa chega ao gerente pelo Telegram, e a resposta dele volta para cá.' : 'A tarefa vai para o gerente pelo Telegram, e a resposta volta para cá. Falta liberar o primeiro gerente, em Acessos.' },
-    { q: cel ? '#bt-mais' : '#nav [data-i="uso"]', t: cel ? 'O resto mora em Mais' : 'Acompanhe e administre', p: `${cel ? 'Reservas, Equipe, ' : ''}Uso do Brain, Acessos e Arquivos. Para rever este tour, toque na sua inicial, no alto.` }]);
+    { q: cel ? '#bt-mais' : '#nav [data-i="uso"]', t: cel ? 'O resto mora em Mais' : 'Acompanhe e administre', p: `${cel ? 'Reservas, Equipe, ' : ''}Uso do Brain, Acessos e Arquivos. Para rever este tour, ${noGuia()}.` }]);
+  if (D && (volta.v !== F.v || volta.loja !== F.loja)) vai(volta); // quem revê o tour volta para a tela e a loja em que estava
 }
 
 // Fundo claro ou escuro, à escolha de quem usa. Começa claro. Só esta escolha fica guardada, e só neste aparelho.

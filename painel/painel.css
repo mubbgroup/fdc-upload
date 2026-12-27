@@ -422,3 +422,8 @@ html{scroll-padding:calc(var(--header-h) + 72px) 0 24px}#aten{scroll-margin-top:
 @media(pointer:coarse){.avc{display:block;min-height:3em}}
 @media(pointer:coarse) and (max-width:767px){.gate.cod{padding-top:12px}.gate.cod .gcard{padding:18px 22px 24px;gap:10px}.gate.cod .gm img{height:34px}.gate.cod h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.gate.cod .form{gap:10px}}
 [data-colar]{display:none}@media(pointer:coarse){[data-colar]{display:block;width:100%;min-height:48px;text-align:center}}
+
+/* Guia: rever a abertura e o tour, ao lado do fundo claro ou escuro */
+.guia.mn summary{display:flex;align-items:center;gap:6px;width:auto;height:38px;padding:0 12px 0 9px;border-radius:10px;color:var(--text-secondary);font-size:var(--t3);white-space:nowrap}.guia.mn[open] summary{background:var(--bg-surface-alt)}.guia>div{color:var(--text-primary);z-index:30}
+@media(max-width:767px){.guia.mn summary{height:44px;min-width:44px;padding:0 6px;gap:4px;justify-content:center}.tn{flex:1 1 0}}
+@media(max-width:479px){.guia.mn summary span{display:none}}@media(max-width:374px){.top{gap:4px 3px}}@media(max-width:359px){.tn{display:none!important}.brand{margin-right:auto}}
