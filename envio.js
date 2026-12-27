@@ -194,15 +194,15 @@ async function uploadAll(fileList) {
 
 async function listFiles() {
   const ul = $("files"); ul.textContent = "";
-  const { data, error } = await sb.storage.from(BUCKET).list(user.id, { limit: 200, sortBy: { column: "created_at", order: "desc" } });
+  const { data, error } = await sb.rpc("envio_lista"); // só nomes, tamanhos e datas: a página não lê arquivo
   if (error) { const li = document.createElement("li"); li.textContent = "Não foi possível listar os arquivos."; ul.append(li); return; }
-  const files = (data || []).filter(o => o.id);
+  const files = data || [];
   if (!files.length) { const li = document.createElement("li"); li.textContent = "Nenhum arquivo enviado ainda."; ul.append(li); return; }
   for (const o of files) {
     const li = document.createElement("li");
     const n = document.createElement("span"); n.textContent = o.name;
     const s = document.createElement("span"); s.className = "st";
-    s.textContent = fmtSize(o.metadata?.size || 0) + " · " + new Date(o.created_at).toLocaleString("pt-BR");
+    s.textContent = fmtSize((o.kb || 0) * 1024) + " · " + new Date(o.em).toLocaleString("pt-BR");
     li.append(n, s); ul.append(li);
   }
 }
