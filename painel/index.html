@@ -9,19 +9,20 @@
 <meta name="theme-color" content="#1c1714">
 <title>Painel de gestão</title>
 <link rel="icon" href="marca-aba.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-celular-180.png">
 <!-- Nenhum dado fica neste arquivo. Os números vêm do servidor, só depois da entrada, e o servidor confere a permissão em cada pedido. -->
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=5">
+<link rel="stylesheet" href="painel.css?v=6">
 <script defer src="vendor/supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
-<script defer src="config.js?v=5"></script>
-<script defer src="formato.js?v=5"></script>
-<script defer src="painel.js?v=5"></script>
+<script defer src="config.js?v=6"></script>
+<script defer src="formato.js?v=6"></script>
+<script defer src="painel.js?v=6"></script>
 </head>
 <body>
 <div class="gate" id="gate"><div class="gcard">
 <div class="gm" translate="no"><img src="marca.svg" alt="Fogo Brain" width="218" height="56"></div>
 <h1>Painel de gestão</h1>
-<div id="g-wait"><p class="lead">Abrindo…</p></div>
+<div id="g-wait"><p class="lead abrindo"><i class="sbl pulsa"></i>Abrindo…</p></div>
 <form id="g-email" class="form" hidden novalidate>
 <p class="lead">Acesso só para pessoas autorizadas. Cada entrada pede dois códigos e fica registrada.</p>
 <label for="email">E-mail do trabalho<input id="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></label>
@@ -51,7 +52,7 @@
 </div></div>
 <div id="app" hidden>
 <a class="skip" href="#main" id="skip">Ir para o conteúdo</a>
-<header class="top"><button type="button" class="ico only-m" data-a="menu" aria-label="Abrir menu de gestão" id="bt-menu"></button><div class="brand" id="brand"></div><span class="sp"></span><button type="button" class="ia-bt" data-a="ia" data-i="" id="bt-ia" aria-expanded="false"></button><details class="mn who"><summary aria-label="Seu acesso"><span id="ini"></span></summary><div><p id="who"></p><p class="meta">Acesso: Manager</p><div id="extras"></div><button type="button" data-a="out">Sair</button></div></details></header>
+<header class="top"><button type="button" class="ico only-m" data-a="menu" aria-label="Abrir menu de gestão" id="bt-menu"></button><div class="brand" id="brand" translate="no"><img src="marca-topo.svg" alt="Fogo Brain" width="125" height="32"></div><span class="sp"></span><button type="button" class="bt-tema" data-a="tema" id="bt-tema"></button><button type="button" class="ia-bt" data-a="ia" data-i="" id="bt-ia" aria-expanded="false"></button><details class="mn who"><summary aria-label="Seu acesso"><span id="ini"></span></summary><div><p id="who"></p><p class="meta">Acesso: Manager</p><div id="extras"></div><button type="button" data-a="out">Sair</button></div></details></header>
 <nav id="nav" aria-label="Telas"></nav>
 <div id="col"><div id="filtros" class="filtros"></div><main id="main" tabindex="-1"></main></div>
 <aside id="ia" aria-label="Perguntas ao Brain" hidden></aside>

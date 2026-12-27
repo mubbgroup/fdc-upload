@@ -71,9 +71,9 @@ function show(id) { $('app').hidden = true; $('gate').hidden = false; PARTS.forE
 const gmsg = (t, bad) => { $('g-msg').textContent = t || ''; $('g-msg').className = 'msg' + (bad ? ' err' : '') };
 async function fechar(fica) {
   D = V = BR = null; ST = []; byId = {}; IX = {}; TB = {}; CH = {}; S = vazio(); uid = ''; desenhaFolha(); clearTimeout(timer);
-  for (const i of ['main', 'nav', 'filtros', 'ia', 'pop', 'tip', 'toast', 'who', 'ini', 'brand', 'bt-ia', 'extras']) $(i).textContent = '';
+  for (const i of ['main', 'nav', 'filtros', 'ia', 'pop', 'tip', 'toast', 'who', 'ini', 'bt-ia', 'extras']) $(i).textContent = '';
   for (const i of ['ia', 'pop', 'tip', 'toast', 'veu']) $(i).hidden = true;
-  document.body.className = '';
+  document.body.className = ''; delete document.documentElement.dataset.theme;
   document.title = 'Painel de gestão'; $('code').value = $('acode').value = $('ccode').value = ''; limpaQr();
   if (fica) return; // falta só o segundo código: a tela esvazia e a sessão continua
   try { await sb.auth.signOut({ scope: 'local' }) } catch { }
@@ -89,12 +89,18 @@ async function abrir() {
 async function entra() {
   const { data } = await sb.auth.getSession(); if (!data.session) return show('g-email');
   uid = data.session.user.id; gmsg('');
-  $('gate').hidden = true; $('app').hidden = false; $('filtros').textContent = ''; $('main').innerHTML = esqueleto();
+  pintaTema(temaEscuro()); $('gate').hidden = true; $('app').hidden = false; $('filtros').textContent = ''; $('main').innerHTML = esqueleto();
   try { await carregar() } catch (e) { if (e.message !== 'fim') falhou(e.message); return }
   lastUse = Date.now(); warned = false;
-  $('who').textContent = D.eu; $('ini').textContent = D.eu.slice(0, 1).toUpperCase(); $('brand').textContent = D.marca; document.title = D.marca;
-  $('bt-ia').innerHTML = `<span>${esc(D.marca)} IA</span>${ico('ia')}`; $('bt-menu').innerHTML = ico('menu');
+  $('who').textContent = D.eu; $('ini').textContent = D.eu.slice(0, 1).toUpperCase(); document.title = D.marca;
+  $('bt-ia').innerHTML = `<i class="sbl"></i><span><u>${esc(D.marca)} </u>IA</span>`; $('bt-ia').setAttribute('aria-label', D.marca + ' IA'); $('bt-menu').innerHTML = ico('menu');
   route(); extras();
+}
+// Fundo claro ou escuro, à escolha de quem usa. Começa claro. Só esta escolha fica guardada, e só neste aparelho.
+const FUNDO = 'painel-fundo', temaEscuro = () => { try { return localStorage.getItem(FUNDO) === 'escuro' } catch { return document.documentElement.dataset.theme === 'dark' } };
+function pintaTema(e) {
+  if (e) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+  const b = $('bt-tema'), n = e ? 'Fundo claro' : 'Fundo escuro'; b.innerHTML = `${ico(e ? 'sol' : 'lua')}<span>${n}</span>`; b.setAttribute('aria-label', 'Mudar para ' + n.toLowerCase()); b.title = 'Mudar para ' + n.toLowerCase();
 }
 // Segundo código. Quem decide é o servidor, em cada pedido: esta tela só pergunta qual é o próximo passo.
 let fator = '', erra = 0;
@@ -260,10 +266,10 @@ const refK = () => F.cmp === 'ant' ? 0 : 2, refN = k => k === 2 ? 'Budget' : Str
 const CEN = () => [LY(), RE(), BU()], RE = () => 'Real ' + ANO(), BU = () => 'Budget ' + ANO(), LY = () => 'Real ' + (ANO() - 1);
 
 // ---------- peças ----------
-const ICO = { mais: '<path d="M4 4h12v12H4zM7 13v-2M10 13V7M13 13V9"/>', visao: '<path d="M3 11l7-6 7 6v6H3z"/>', pl: '<path d="M3 17V9h3v8M8.500 17V4h3v13M14 17v-6h3v6"/>', reservas: '<path d="M3 5h14v12H3zM3 9h14M7 3v4M13 3v4"/>', reputacao: '<path d="M10 3l2.200 4.500 4.800.700-3.500 3.400.800 4.900-4.300-2.300-4.300 2.300.800-4.900L3 8.200l4.800-.700z"/>', equipe: '<circle cx="7.500" cy="7" r="2.700"/><path d="M2.500 17c0-3 2-5 5-5s5 2 5 5M13 5a2.500 2.500 0 010 5M14 12c2.200.300 3.500 2.200 3.500 5"/>', acoes: '<path d="M4 10l3.500 3.500L16 5"/>', uso: '<path d="M3 13l4-5 3 3 6-7"/>', acessos: '<circle cx="7" cy="10" r="3.500"/><path d="M10.500 10H18M15 10v3"/>', dados: '<path d="M10 14V4M6 8l4-4 4 4M3 14v3h14v-3"/>', ia: '<path d="M10 2l1.800 5.200L17 9l-5.200 1.800L10 16l-1.800-5.200L3 9l5.200-1.800z"/>', menu: '<path d="M3 5h14M3 10h14M3 15h14"/>', filtro: '<path d="M3 5h14M6 10h8M8.500 15h3"/>', x: '<path d="M5 5l10 10M15 5L5 15"/>', ok: '<path d="M4 10.500l4 4 8-9"/>' };
+const ICO = { lua: '<path d="M16 11.500A6.500 6.500 0 0 1 8.500 4a6.500 6.500 0 1 0 7.500 7.500z"/>', sol: '<circle cx="10" cy="10" r="3.300"/><path d="M10 2.500v2M10 15.500v2M2.500 10h2M15.500 10h2M4.700 4.700l1.400 1.400M13.900 13.900l1.400 1.400M15.300 4.700l-1.400 1.400M6.100 13.900l-1.400 1.400"/>', mais: '<path d="M4 4h12v12H4zM7 13v-2M10 13V7M13 13V9"/>', visao: '<path d="M3 11l7-6 7 6v6H3z"/>', pl: '<path d="M3 17V9h3v8M8.500 17V4h3v13M14 17v-6h3v6"/>', reservas: '<path d="M3 5h14v12H3zM3 9h14M7 3v4M13 3v4"/>', reputacao: '<path d="M10 3l2.200 4.500 4.800.700-3.500 3.400.800 4.900-4.300-2.300-4.300 2.300.800-4.900L3 8.200l4.800-.700z"/>', equipe: '<circle cx="7.500" cy="7" r="2.700"/><path d="M2.500 17c0-3 2-5 5-5s5 2 5 5M13 5a2.500 2.500 0 010 5M14 12c2.200.300 3.500 2.200 3.500 5"/>', acoes: '<path d="M4 10l3.500 3.500L16 5"/>', uso: '<path d="M3 13l4-5 3 3 6-7"/>', acessos: '<circle cx="7" cy="10" r="3.500"/><path d="M10.500 10H18M15 10v3"/>', dados: '<path d="M10 14V4M6 8l4-4 4 4M3 14v3h14v-3"/>', ia: '<path d="M10 2l1.800 5.200L17 9l-5.200 1.800L10 16l-1.800-5.200L3 9l5.200-1.800z"/>', menu: '<path d="M3 5h14M3 10h14M3 15h14"/>', filtro: '<path d="M3 5h14M6 10h8M8.500 15h3"/>', x: '<path d="M5 5l10 10M15 5L5 15"/>', ok: '<path d="M4 10.500l4 4 8-9"/>' };
 const ico = n => `<svg class="ic" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
 const btn = (a, i, x, c = '', more = '') => `<button type="button" class="b ${c}" data-a="${a}" data-i="${esc(i)}" ${more}>${esc(x)}</button>`;
-const hero = (h, p, x = '') => `<div class="ph">${F.loja !== 'brasil_total' || F.linha !== null ? trilha() : ''}<h1>${esc(h)}</h1>${p ? `<p class="lead">${esc(p)}</p>` : ''}${x}</div>`;
+const hero = (h, p, x = '') => `<div class="ph capa">${F.loja !== 'brasil_total' || F.linha !== null ? trilha() : ''}<h1>${esc(h)}</h1>${p ? `<p class="lead">${esc(p)}</p>` : ''}</div>${x}`;
 const kpis = a => `<div class="kpis">${a.map(k => `<div class="kpi"><p class="ov">${esc(k[0])}</p><p class="kpi-value">${esc(k[1])}</p><p class="meta">${esc(k[2])}</p></div>`).join('')}</div>`;
 const realT = x => `<p class="meta">${esc(x)}</p>`;
 function trilha() {
@@ -430,7 +436,7 @@ const regua = (a, b, t) => `<p class="leg"><span>${esc(a)}</span><span class="es
 // Uma linha só de mapa de calor. c: [[nome, valor ou null, tooltip]]
 function faixa(c, f) { const m = Math.max(...c.map(x => x[1] || 0), 1); return `<div class="scroll nb"><table class="heat um"><thead><tr>${c.map(x => `<th scope="col">${esc(x[0])}</th>`).join('')}</tr></thead><tbody data-nav><tr>${c.map(x => ok(x[1]) ? `<td style="${calor(x[1] / m)}" ${tip(x[2], 1)}>${esc(f(x[1]))}</td>` : `<td class="nd" ${tip(x[2], 1)}>${NA}</td>`).join('')}</tr></tbody></table></div>${regua('0', f(m), 'Traço: a fonte não trouxe valor')}` }
 
-const esqueleto = () => `<div class="ph" role="status" aria-label="Carregando os dados"><div class="sk" style="width:38%;height:30px"></div></div><div class="card"><div class="sk" style="width:92%"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:86%"></div></div><div class="kpis">${'<div class="kpi"><div class="sk" style="width:60%"></div><div class="sk" style="height:32px;width:75%"></div><div class="sk"></div></div>'.repeat(6)}</div><div class="card">${'<div class="sk"></div>'.repeat(7)}</div>`;
+const esqueleto = () => `<div class="ph capa" role="status"><p class="abrindo"><i class="sbl pulsa"></i>Abrindo os números das lojas…</p></div><div class="card"><div class="sk" style="width:92%"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:86%"></div></div><div class="kpis">${'<div class="kpi"><div class="sk" style="width:60%"></div><div class="sk" style="height:32px;width:75%"></div><div class="sk"></div></div>'.repeat(6)}</div><div class="card">${'<div class="sk"></div>'.repeat(7)}</div>`;
 function falhou(m) { $('main').innerHTML = `<div class="card vz" role="alert"><h2>Os dados não abriram</h2><p>${esc(m)}</p><div class="acts">${btn('denovo', '', 'Tentar novamente', 'go')}${btn('out', '', 'Sair')}</div></div>` }
 function toast(x, bs = '') { clearTimeout(timer); $('toast').hidden = false; $('toast').innerHTML = `<span>${esc(x)}</span>${bs}`; timer = setTimeout(() => { $('toast').hidden = true }, 8000) }
 
@@ -949,11 +955,11 @@ function abreIA(q) { S.abre.ia = true; if (q) S.txt = q.length > 60 || /\?$/.tes
 function desenhaIA() {
   const on = !!S.abre.ia && D; $('ia').hidden = !on; $('bt-ia').setAttribute('aria-expanded', !!on); document.body.classList.toggle('com-ia', !!on); if (!on) { $('ia').textContent = ''; return }
   const lig = V.ia.on, resta = Math.max(0, V.ia.dia - V.ia.usadas), o = (v, t, s) => `<option value="${esc(v)}"${s === v ? ' selected' : ''}>${esc(t)}</option>`;
-  $('ia').innerHTML = `<div class="ia-h"><h2>${esc(D.marca)} IA</h2><button type="button" class="ico" data-a="iaX" id="ia-x" aria-label="Fechar">${ico('x')}</button></div>
+  $('ia').innerHTML = `<div class="ia-h"><i class="sbl"></i><h2>${esc(D.marca)} IA</h2><button type="button" class="ico" data-a="iaX" id="ia-x" aria-label="Fechar">${ico('x')}</button></div>
  <div class="ia-c"><label for="ia-l"><span class="sr">Loja</span><select id="ia-l">${[...AGG, ...ST.map(s => s.id)].map(i => o(i, nomeLoja(i), F.loja)).join('')}</select></label><label for="ia-p"><span class="sr">Período</span><select id="ia-p">${RES().map(p => o(p, p, F.p)).join('')}</select></label><label for="ia-k"><span class="sr">Comparar com</span><select id="ia-k">${[['ambos', 'Budget e ' + (ANO() - 1)], ['orc', 'Budget'], ['ant', String(ANO() - 1)]].map(([k, t]) => o(k, t, F.cmp)).join('')}</select></label><span class="bdg info">${esc(VN[F.v] || 'Painel')}</span>${S.ctx ? `<span class="bdg info">${esc(S.ctx.slice(0, 60))}</span>` : ''}</div>
  <div class="ia-m" id="ia-m">${!lig ? `<div class="aviso"><p><b>As respostas ainda estão desligadas.</b> Elas ligam depois de uma aprovação. O resto do painel funciona sem IA.</p></div>` : ''}
- ${S.chat.length ? S.chat.map(respHtml).join('') : `<p class="lead">Pergunte sobre os números que você está vendo. Cada resposta traz os números usados, a fonte e as ressalvas. O Brain nunca age sozinho.</p><p class="ov">Sugestões</p><div class="ia-s">${sugs().map(q => btn('pergunta', q, q, 'chp', lig ? '' : 'disabled')).join('')}</div>`}
- ${S.pensa ? `<div class="ia-w" role="status"><i class="roda"></i>${esc(S.pensa)}</div>` : ''}</div>
+ ${S.chat.length ? S.chat.map(respHtml).join('') : `<i class="sbl gde"></i><p class="lead">Pergunte sobre os números que você está vendo. Cada resposta traz os números usados, a fonte e as ressalvas. O Brain nunca age sozinho.</p><p class="ov">Sugestões</p><div class="ia-s">${sugs().map(q => btn('pergunta', q, q, 'chp', lig ? '' : 'disabled')).join('')}</div>`}
+ ${S.pensa ? `<div class="ia-w" role="status"><i class="sbl pulsa"></i>${esc(S.pensa)}</div>` : ''}</div>
  <form id="fia" class="ia-f" novalidate><label for="ia-q" class="sr">Sua pergunta</label><textarea id="ia-q" rows="2" maxlength="400" placeholder="${lig ? 'Escreva a pergunta' : 'Respostas desligadas'}" ${lig && !S.pensa ? '' : 'disabled'}>${esc(S.txt)}</textarea><button class="b go" ${lig && !S.pensa ? '' : 'disabled'}>Perguntar</button><p class="meta">${lig ? `${pl(resta, 'pergunta', 'perguntas')} até o limite de 24 horas. ` : ''}Só fica registrado que houve uma pergunta, não o texto.</p></form>`;
   const m = $('ia-m'); m.scrollTop = m.scrollHeight;
 }
@@ -1012,6 +1018,7 @@ const sombra = () => document.querySelectorAll('.scroll').forEach(e => e.classLi
 function fechaTudo(ia) { $('pop').hidden = $('tip').hidden = true; document.querySelectorAll('.mn[open]').forEach(d => { d.open = false }); if (S.abre.menu || S.abre.f) { S.abre.menu = S.abre.f = false; $('veu').hidden = true; if (D) { menuLado(); $('filtros').querySelector('.fbody')?.classList.remove('on') } } }
 function route() { if (!D) return; S.tela = ''; const a = F; F = lerUrl(); S.conf = ''; if (a.loja !== F.loja || a.v !== F.v) S.op = F.v === 'pl' && S.op && a.v === 'pl' ? S.op : null; draw(a.v !== F.v || a.loja !== F.loja); if (F.v === 'pl' && F.linha !== null && a.linha !== F.linha) ($('x-desvio'))?.scrollIntoView({ block: 'nearest' }) }
 const ACT = {
+  tema: () => { const e = document.documentElement.dataset.theme !== 'dark'; try { localStorage.setItem(FUNDO, e ? 'escuro' : 'claro') } catch { } pintaTema(e) },
   out: () => sair('Você saiu.'), denovo: async () => { const f = !D; $('main').innerHTML = esqueleto(); try { await carregar(); if (f) return abrir(); draw(); toast('Dados atualizados.') } catch (e) { if (e.message !== 'fim') falhou(e.message) } },
   tab: i => { S.tela = ''; vai({ v: i }) }, extra: i => { const x = S.ex[+i]; if (!x) return; fechaTudo(); S.abre.ia = false; S.tela = x.id; draw(1); extras() }, exX: () => { S.tela = ''; draw(1) }, ir: i => vai(JSON.parse(i)), fecha: () => fechaTudo(), menu: () => { const v = !S.abre.menu; fechaTudo(); S.abre.menu = v; menuLado(); $('veu').hidden = !v }, abreF: () => { S.abre.f = !S.abre.f; $('veu').hidden = !S.abre.f; $('filtros').querySelector('.fbody').classList.toggle('on', S.abre.f); if (S.abre.f) $('f-loja').focus() },
   pf: k => { S.pf = k; draw() },
