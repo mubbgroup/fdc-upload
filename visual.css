@@ -1,0 +1,29 @@
+/* Visual do Fogo Brain para a página da loja e a de envio. Os valores são os mesmos do painel: mudou lá, muda aqui. */
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(painel/fonts/inter-variavel.woff2) format("woff2")}
+:root{color-scheme:light;--t1:12px;--t2:13px;--t3:14px;--t4:16px;--t5:20px;--t6:26px;--t7:34px;
+--bg-app:#fff;--bg-menu:#f5f3ee;--bg-surface:#fff;--bg-surface-alt:#f7f5f0;--border-subtle:#e9e5dc;--border-strong:#cbc4b5;--trilho:#efebe2;--sel:#fff;--sel-b:#dcd5c6;
+--text-primary:#1c1714;--text-secondary:#5f574e;--text-muted:#6b6259;--acao:#1c1714;--acao-tx:#fff;--marca:#1c1714;--fogo-brass:#c6aa76;
+--positive:#2f6b45;--warning:#8a5a00;--critical:#850a0f;--info:#1f4e79;--positive-bg:#e6f0ea;--warning-bg:#f7eedc;--critical-bg:#f6e7e7;--c26:#1c1714;--c25:#8c8378;
+--fc:0 1px 2px rgba(28,23,20,.07);--folha:0 1px 2px rgba(28,23,20,.04),0 16px 48px rgba(28,23,20,.06);--ui:Inter,"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif}
+[data-theme=dark]{color-scheme:dark;--bg-app:#161311;--bg-menu:#1c1815;--bg-surface:#161311;--bg-surface-alt:#211c19;--border-subtle:#332c27;--border-strong:#5d534a;--trilho:#2a2420;--sel:#2c2622;--sel-b:#453c35;
+--text-primary:#f6f6f1;--text-secondary:#dcd6c1;--text-muted:#b9b09a;--acao:#c6aa76;--acao-tx:#1c1714;--marca:#c6aa76;
+--positive:#7fc79a;--warning:#e0b15a;--critical:#f08a80;--info:#c5b486;--positive-bg:color-mix(in srgb,#7fc79a 16%,#161311);--warning-bg:color-mix(in srgb,#e0b15a 16%,#161311);--critical-bg:color-mix(in srgb,#f08a80 16%,#161311);--c26:#f6f6f1;--fc:none;--folha:none}
+@media(max-width:767px){:root{--t1:13px;--t3:15px;--t4:17px;--t6:24px;--t7:26px}}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg-app);color:var(--text-primary);font:var(--t3)/1.5 var(--ui);letter-spacing:-.003em;font-variant-numeric:tabular-nums lining-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,dt,figure{margin:0;padding:0}ul{list-style:none}b,strong{font-weight:600}
+h1{font-size:var(--t6);font-weight:600;line-height:1.2;letter-spacing:-.022em}h2{font-size:var(--t4);font-weight:600;line-height:1.3;letter-spacing:-.012em}h3{font-size:var(--t3);font-weight:600;line-height:1.35}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.meta{font-size:var(--t2);color:var(--text-muted)}.lead{color:var(--text-secondary)}.err{color:var(--critical);font-weight:600}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Peças */
+.b{min-height:46px;padding:8px 18px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-surface);font-weight:600;text-align:center;letter-spacing:-.005em}.b:hover{background:var(--bg-surface-alt)}
+.b.go{min-height:48px;width:100%;border-radius:12px;background:var(--acao);border-color:var(--acao);color:var(--acao-tx)}.b.go:hover{filter:brightness(1.12)}
+.lnk{min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--border-strong);text-decoration-thickness:1.5px;text-underline-offset:4px}.lnk:hover{text-decoration-color:currentColor}
+.cp{display:block;width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface);font-size:max(16px,var(--t4));font-weight:400}.cp::placeholder{color:var(--text-muted);opacity:1}
+.cod{height:60px;font-size:var(--t6);font-weight:600;letter-spacing:.24em;text-align:center;padding:0 0 0 .24em}
+.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:16px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.marca{display:block;flex:none;width:140px;height:36px;background:var(--marca);-webkit-mask:url(painel/marca-topo.svg) left center/140px auto no-repeat;mask:url(painel/marca-topo.svg) left center/140px auto no-repeat}
+.sbl{display:block;flex:none;width:30px;height:30px;background:var(--marca);-webkit-mask:url(painel/simbolo.svg) center/contain no-repeat;mask:url(painel/simbolo.svg) center/contain no-repeat}
+.bt-tema{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--text-secondary)}.bt-tema:hover{background:var(--bg-surface-alt)}.bt-tema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
