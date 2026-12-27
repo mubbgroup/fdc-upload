@@ -71,9 +71,9 @@ function show(id) { $('app').hidden = true; $('gate').hidden = false; PARTS.forE
 const gmsg = (t, bad) => { $('g-msg').textContent = t || ''; $('g-msg').className = 'msg' + (bad ? ' err' : '') };
 async function fechar(fica) {
   D = V = BR = null; ST = []; byId = {}; IX = {}; TB = {}; CH = {}; S = vazio(); uid = ''; desenhaFolha(); trava(false); clearTimeout(timer);
-  for (const i of ['main', 'nav', 'filtros', 'ia', 'pop', 'tip', 'toast', 'who', 'ini', 'bt-ia', 'extras']) $(i).textContent = '';
+  for (const i of ['main', 'nav', 'filtros', 'ia', 'pop', 'tip', 'toast', 'who', 'ini', 'bt-ia', 'extras', 'tn']) $(i).textContent = '';
   for (const i of ['ia', 'pop', 'tip', 'toast', 'veu']) $(i).hidden = true;
-  document.body.className = ''; delete document.documentElement.dataset.theme;
+  document.querySelectorAll('.abre,.tour').forEach(e => e.dispatchEvent(new Event('fecha-ja'))); document.body.className = ''; delete document.documentElement.dataset.theme;
   document.title = 'Painel de gestão'; $('code').value = $('acode').value = $('ccode').value = ''; limpaQr();
   if (fica) return; // falta só o segundo código: a tela esvazia e a sessão continua
   try { await sb.auth.signOut({ scope: 'local' }) } catch { }
@@ -93,9 +93,53 @@ async function entra() {
   try { await carregar() } catch (e) { if (e.message !== 'fim') falhou(e.message); return }
   lastUse = Date.now(); warned = false;
   $('who').textContent = D.eu; $('ini').textContent = D.eu.slice(0, 1).toUpperCase(); document.title = D.marca;
-  $('bt-ia').innerHTML = `<i class="sbl"></i><span><u>${esc(D.marca)} </u>IA</span>`; $('bt-ia').setAttribute('aria-label', D.marca + ' IA'); 
-  route(); extras();
+  $('bt-ia').innerHTML = `<i class="sbl"></i><span><u>${esc(D.marca)} </u>IA</span>`; $('bt-ia').setAttribute('aria-label', D.marca + ' IA');
+  route(); extras(); if (window.JA_VIU && !JA_VIU(VIU)) abertura();
 }
+// ---------- primeiro acesso: abertura e tour. Só textos: nenhum número aparece aqui, e o que está ligado ou em breve vem do servidor ----------
+const VIU = 'painel-abertura-1';
+async function abertura() {
+  const M = D.marca, q = ST.length, tg = !!canal('tg')?.on, wa = !!canal('wa')?.on, on = ligados(), G = [0, 1.62, 0], T = [-.7, -.98, 0], W = [.7, -.98, 0], cima = [0, .5, 0], baixo = [0, -.48, 0];
+  const lj = ST.map((_, i) => { const x = -1.2 + 2.4 * i / Math.max(1, q - 1); return [x, -1.62 - .2 * (1 - (x / 1.2) ** 2), 0] }), fontes = [['Resultado', -1.02, .98], ['Reservas', 0, 1.42], ['Avaliações', 1.02, .98], ['iFood', -1.05, -.92], ['Equipe', 0, -1.3], ['Site e mídia', 1.05, -.92]];
+  const meio = (a, b, dx = 0, dy = 0) => [(a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy, .25], vias = [];
+  fontes.forEach(([, x, y], i) => vias.push([[x, y, 0], meio([x, y], [0, 0], y * .35, -x * .25), [x * .3, y * .3, 0], 0, 3, i / 9]));
+  for (const [C, lig, s] of [[T, tg, -1], [W, wa, 1]]) { lj.forEach((l, i) => vias.push([l, meio(l, C, 0, -.12), C, lig ? 1 : 5, lig ? 1 : 0, i / q], ...(lig ? [[C, meio(l, C, 0, -.12), l, 2, 1, i / q + .4]] : []))); vias.push([C, meio(C, baixo, s * .12, -.12), baixo, lig ? 1 : 5, lig ? 4 : 0], ...(lig ? [[baixo, meio(C, baixo, s * .12, -.12), C, 2, 4, .5]] : [])) }
+  vias.push([G, [-.22, 1, .2], cima, 3, 3], [cima, [.22, 1, .2], G, 4, 3]);
+  const r = await ABERTURA({
+    nome: 'Conheça o ' + M, vias, nos: [
+      ...fontes.map(([t, x, y]) => ({ x, y, t, c: y > 0 ? 'cima' : '', em: [1] })), { x: G[0], y: G[1], t: 'Você', c: 'gr cima', em: [3] },
+      { x: T[0], y: T[1], t: 'Telegram', s: tg ? 'Ligado' : 'Em breve', c: 'esq gr' + (tg ? '' : ' off'), em: [2, 3] }, { x: W[0], y: W[1], t: 'WhatsApp', s: wa ? 'Ligado' : 'Em breve', c: 'dir gr' + (wa ? '' : ' off'), em: [2, 3] },
+      ...lj.map(([x, y], i) => ({ x, y, t: i === q >> 1 ? 'Gerentes das lojas' : '', c: 'pq', em: [2, 3] }))],
+    cenas: [
+      { t: `Este é o ${M}.`, p: `O segundo cérebro da empresa. Ele junta os dados das ${q} lojas e ajuda cada pessoa a decidir o próximo passo.`, z: 1.42 },
+      { t: 'Tudo o que a rede sabe, em um lugar só.', p: 'Todo número mostra de onde veio e até que dia vai.', z: 1.02, b: .8, g: [0], y: .06, extra: () => { const d = document.createElement('div'); for (const [a, b] of [['Fase 1, hoje', 'Arquivos enviados à mão.'], ['Próximas fases', 'Tudo automático, em tempo real.']]) { const x = document.createElement('div'), n = document.createElement('b'), t = document.createElement('span'); x.className = 'ab-h'; n.textContent = a; t.textContent = b; x.append(n, t); d.append(x) } return d } },
+      { t: 'Cada gerente conversa com ele pelo celular.', p: `Pergunta como falaria com um colega e vê só a própria loja. ${on.length ? `Hoje a conversa é pelo ${list(on)}.` : 'A conversa no chat chega em breve.'}${on.length && !wa ? ' O WhatsApp chega em breve.' : ''}`, y: -.72, z: 1.12, b: .72, g: [1, 2, 5] },
+      { filme: true, aviso: 'Cena ilustrativa', y: -1.7, z: 5, b: .72, br: .3, g: [], t: 'Um dia na loja, com a IA ao lado do gerente.', p: 'Com a loja fechada, a IA separa as prioridades. No turno, o aviso chega, o gerente decide, orienta o time e o cliente é bem atendido. Os avisos automáticos chegam em breve.', batidas: [
+        { em: 'noite', t: 'A loja fecha. A IA continua.', p: 'Ela lê o dia que passou e separa o que importa para amanhã.', c: { k: 'lista', t: 'Prioridades de amanhã', l: ['Reservas do almoço', 'Avaliações da semana', 'Equipe do pico'] } },
+        { em: 'abre', t: 'A casa abre com o foco do dia pronto.', p: 'Os clientes chegam, e o gerente já sabe onde olhar primeiro.' },
+        { em: 'pulso', t: 'O aviso chega no pulso.', p: 'O relógio mostra a mesma mensagem do celular. Os avisos automáticos chegam em breve.', c: { k: 'pulso', em: 'pulso', alto: 1, de: M, t: 'O salão vai encher', x: 'Reforce os passadores na entrada.' } },
+        { em: 'fone', t: 'O insight já vem com o que fazer.', p: 'O motivo, a ação sugerida e um toque para assumir a tarefa.', c: { k: 'fone', em: 'fone', alto: 1, de: 'Exemplo de conversa', x: 'Clientes pediram mais atenção no pico.', a: 'Sugestão: mais um passador nas mesas da entrada.', ok: 'Vou fazer' } },
+        { em: 'pc', t: 'No computador, a visão completa.', p: 'Vendas, reservas, avaliações e equipe da loja, lado a lado.', c: { k: 'tela', em: 'pc', baixo: 1, lado: 'dir', t: 'A loja no caminho da meta', x: 'Exemplo, sem dados reais' } },
+        { em: 'orienta', t: 'A gestão volta para o salão.', p: 'O gerente orienta o time com a prioridade clara.', c: { k: 'fala', em: 'cab', x: 'Vamos reforçar as mesas da entrada?' } },
+        { em: 'serve', t: 'O cliente é bem atendido.', p: 'Carne na hora, mesa cuidada e o gerente por perto.' },
+        { em: 'meta', t: 'E a meta fica mais perto.', p: 'Um funcionário de IA ao lado de cada gerente, 24 horas por dia.', c: { k: 'meta', lado: 'dir', t: 'Meta do dia', x: 'Exemplo' } }] },
+      { t: 'E você comanda tudo daqui.', p: 'Veja onde agir, mande a tarefa para a loja e acompanhe a resposta. O Brain sugere, a decisão é sua.', y: -.1, z: .98, b: .72, g: [1, 2, 3, 4, 5] }],
+    fim: [['tour', 'Conhecer as funções'], ['painel', 'Ir direto ao painel']]
+  });
+  if (!D || r === 'sair') return; JA_VIU(VIU, 1); if (r === 'tour') setTimeout(tour, 700); else toast('Para rever a abertura ou o tour, toque na sua inicial, no alto.');
+}
+async function tour() {
+  if (!D) return; if (F.v !== 'visao' || F.loja !== 'brasil_total' || S.tela) { S.tela = ''; vai({ v: 'visao', loja: 'brasil_total' }); await new Promise(r => setTimeout(r, 80)) } S.abre.ia = false; desenhaIA(); fechaTudo();
+  const g = Object.keys(D.recebe || {}).length, cel = IAC.matches;
+  await TOUR([
+    { q: '#main .ab0 h1', t: 'A resposta vem primeiro', p: 'Toda tela abre com uma frase que já diz o resultado. O detalhe fica logo abaixo.' },
+    { q: '#aten', t: 'O que pede você hoje', p: 'As lojas mais críticas ficam no alto. Toque na loja para ver a conta e o que fazer.' },
+    { q: cel ? '#filtros .rec' : '#filtros', t: 'Escolha o que quer ver', p: 'Rede ou uma loja, período e comparação. A tela inteira acompanha.' },
+    { q: '#bt-ia', t: `Pergunte ao ${D.marca}`, p: 'Escreva como falaria. A resposta traz os números usados, a fonte e as ressalvas.' },
+    { q: `#nav [data-i="acoes"]`, t: 'Mande tarefas para as lojas', p: g ? 'A tarefa chega ao gerente pelo Telegram, e a resposta dele volta para cá.' : 'A tarefa vai para o gerente pelo Telegram, e a resposta volta para cá. Falta liberar o primeiro gerente, em Acessos.' },
+    { q: cel ? '#bt-mais' : '#nav [data-i="uso"]', t: cel ? 'O resto mora em Mais' : 'Acompanhe e administre', p: `${cel ? 'Reservas, Equipe, ' : ''}Uso do Brain, Acessos e Arquivos. Para rever este tour, toque na sua inicial, no alto.` }]);
+}
+
 // Fundo claro ou escuro, à escolha de quem usa. Começa claro. Só esta escolha fica guardada, e só neste aparelho.
 const FUNDO = 'painel-fundo', temaEscuro = () => { try { return localStorage.getItem(FUNDO) === 'escuro' } catch { return document.documentElement.dataset.theme === 'dark' } };
 function pintaTema(e) {
@@ -104,7 +148,7 @@ function pintaTema(e) {
 }
 // Segundo código. Quem decide é o servidor, em cada pedido: esta tela só pergunta qual é o próximo passo.
 let fator = '', erra = 0;
-function limpaQr() { fator = ''; $('qr').removeAttribute('src'); $('qr-a').removeAttribute('href'); $('qr-k').textContent = '' }
+function limpaQr() { fator = ''; $('qr').removeAttribute('src'); $('qr-a').removeAttribute('href'); $('qr-k').textContent = ''; $('qr-c').textContent = 'Copiar a chave' }
 async function segundo() {
   show('g-wait'); gmsg(''); let r;
   try { r = await rpc('painel_passo') } catch (e) { if (e.message !== 'fim') { show('g-email'); gmsg(e.message, 1) } return }
@@ -123,8 +167,11 @@ async function cadastra() {
   if (error) { show('g-email'); return gmsg('O cadastro do aplicativo não abriu agora. Entre de novo em alguns minutos ou fale com a MUBB.', 1) }
   fator = data.id; $('qr').src = data.totp.qr_code; $('qr-k').textContent = data.totp.secret.replace(/(.{4})(?=.)/g, '$1 ');
   if (/^otpauth:\/\/totp\//.test(data.totp.uri)) $('qr-a').href = data.totp.uri;
+  // Quem entra pelo próprio celular não tem como apontar a câmera para ele: ali o caminho direto vem primeiro, e a imagem fica para outro aparelho.
+  const cel = matchMedia('(pointer:coarse) and (max-width:767px)').matches; $(cel ? 'q-out' : 'q-cam').append($('qr')); $('q-cam').hidden = cel; $('q-cel').hidden = false; $('q-cel').open = true; $('q-o').hidden = !cel; if (!cel) $('q-cel').open = false; $('q-s').textContent = cel ? 'Neste celular' : 'Estou com o painel aberto no próprio celular';
   show('g-cad');
 }
+$('qr-c').onclick = async () => { try { await navigator.clipboard.writeText($('qr-k').textContent.replace(/\s/g, '')); $('qr-c').textContent = 'Chave copiada' } catch { getSelection().selectAllChildren($('qr-k')) } };
 const confere = (campo, botao, depois) => async e => {
   e.preventDefault(); const code = $(campo).value.replace(/\D/g, '');
   if (code.length !== 6) return gmsg('Digite os 6 números do aplicativo.', 1);
@@ -231,8 +278,8 @@ function filtros() {
   const o = (v, t, s) => `<option value="${esc(v)}"${String(s) === String(v) ? ' selected' : ''}>${esc(t)}</option>`, sel = (id, lb, html, c = '') => `<label class="pil ${c}" for="${id}"><span class="sr">${lb}</span><select id="${id}">${html}</select></label>`;
   const cmpN = { ambos: 'vs. Budget e ' + (ANO() - 1), orc: 'vs. Budget', ant: 'vs. ' + (ANO() - 1) }, at = { visao: 'res', pl: 'res', reservas: 'tag', reputacao: 'rev', equipe: 'ret' }[F.v];
   const per = a.includes('p') ? RES().map(p => o(p, perN(p), F.p)).join('') : a.includes('m') ? V.tag.m.filter(m => m >= ANO()).map(m => o(m, mn(m) + (m === V.tag.m.at(-1) ? ' (Forecast)' : ''), F.m)).join('') : a.includes('w') ? V.rev.w.map(w => o(w, `Semana W${w}`, F.w)).reverse().join('') : '';
-  // Só aparece o filtro que muda alguma coisa nesta tela
-  return sel('f-loja', 'Loja', `<optgroup label="Rede">${o('brasil_total', 'Brasil', F.loja)}${o('comps', 'BR Comps', F.loja)}${o('non_comps', 'BR Non Comps (só ' + byId[V.nc].n + ')', F.loja)}</optgroup><optgroup label="Lojas">${ST.map(s => o(s.id, s.n, F.loja)).join('')}</optgroup>`, 'lj0') + (per ? sel('f-per', 'Período', per) : '') + (a.includes('cmp') ? sel('f-cmp', 'Comparar com', Object.entries(cmpN).map(([k, t]) => o(k, t, F.cmp)).join('')) : '') + (a.includes('un') ? sel('f-un', 'Valores', o('rs', 'Em R$', F.un) + o('pct', 'Em % de Net Sales', F.un)) : '') +
+  // Só aparece o filtro que muda alguma coisa nesta tela. No celular, um botão só diz o recorte e abre a folha.
+  return `<button type="button" class="rec only-m" data-a="rec" data-i="" id="bt-rec"><span class="sr">Mudar o que aparece: </span><b>${esc(nomeLoja(F.loja))}</b><span>${esc([a.includes('p') ? perN(F.p) : a.includes('m') ? mn(F.m) : a.includes('w') ? `Semana W${F.w}` : '', a.includes('cmp') ? cmpN[F.cmp] : '', a.includes('un') && F.un === 'pct' ? 'em %' : ''].filter(Boolean).join(' · '))}</span>${setaP}</button>` + sel('f-loja', 'Loja', `<optgroup label="Rede">${o('brasil_total', 'Brasil', F.loja)}${o('comps', 'BR Comps', F.loja)}${o('non_comps', 'BR Non Comps (só ' + byId[V.nc].n + ')', F.loja)}</optgroup><optgroup label="Lojas">${ST.map(s => o(s.id, s.n, F.loja)).join('')}</optgroup>`, 'lj0') + (per ? sel('f-per', 'Período', per) : '') + (a.includes('cmp') ? sel('f-cmp', 'Comparar com', Object.entries(cmpN).map(([k, t]) => o(k, t, F.cmp)).join('')) : '') + (a.includes('un') ? sel('f-un', 'Valores', o('rs', 'Em R$', F.un) + o('pct', 'Em % de Net Sales', F.un)) : '') +
     (at ? `<p class="atual">Dados até <b>${esc(ate(at))}</b>${stale(src(at)) ? ' <span class="bdg warn">atrasado</span>' : ''}</p>` : '');
 }
 
@@ -399,7 +446,8 @@ function linhas(w, h, xs, se, o) {
 // Uma janela por loja, todas na mesma escala. it: {id, n, val, dl: variação, se: séries}
 function janelas(id, it, o) {
   const dom = DOM(it, o.zero);
-  return `<div class="jn">${it.map(x => `<article class="${x.id === real(F.loja) ? 'sel' : ''}"${lj(x.id)}${irA({ loja: x.id })}><header><h3>${IR({ loja: x.id }, x.n)}${x.i ? comNota(x.id, x.i) : ''}</h3><p><b>${x.val}</b> ${x.dl || ''}</p></header>${x.se[0].v.some(ok) ? graf(id + '-' + x.id, 150, w => linhas(w, 150, o.xs, x.se, { ...o, mini: 1, dom, tip: i => o.tip(x, i), al: `${x.n}: ${o.al(x)}` })) : `<p class="vz">${NA} Sem dado</p>`}</article>`).join('')}</div>`;
+  const tds = S.abre['jn-' + id], cel = IAC.matches && it.length > 4; // no celular, três lojas e o botão para as outras
+  return `<div class="jn">${(cel && !tds ? it.slice(0, 3) : it).map(x => `<article class="${x.id === real(F.loja) ? 'sel' : ''}"${lj(x.id)}${irA({ loja: x.id })}><header><h3>${IR({ loja: x.id }, x.n)}${x.i ? comNota(x.id, x.i) : ''}</h3><p><b>${x.val}</b> ${x.dl || ''}</p></header>${x.se[0].v.some(ok) ? graf(id + '-' + x.id, 150, w => linhas(w, 150, o.xs, x.se, { ...o, mini: 1, dom, tip: i => o.tip(x, i), al: `${x.n}: ${o.al(x)}` })) : `<p class="vz">${NA} Sem dado</p>`}</article>`).join('')}</div>${cel ? btn('jnT', id, tds ? 'Mostrar só 3 lojas' : `Ver as outras ${it.length - 3} lojas`, 'cheio') : ''}`;
 }
 function colunas(w, h, xs, v, o) {
   const m = Math.max(0, ...v.filter(ok)) || 1, L = o.l ?? 44, R = o.r ?? 104, T = 20, B = 24, st = (w - L - R) / (xs.length - 1 || 1), bw = Math.min(36, st * .6), cada = Math.ceil(xs.length / Math.max(3, Math.floor((w - L - R) / 40)));
@@ -561,16 +609,25 @@ function alertas() {
 }
 // Resultado: seis números em uma faixa só. O número tocado escolhe o gráfico de baixo.
 function resultado() {
-  const id = F.loja, um = isLoja(real(id)), K = KP(), at = K.find(x => x[0] === S.met) || K[0], [ak, an, ai] = at, ra = !['ns', 'g'].includes(ak);
+  const id = F.loja, K = KP(), cel = IAC.matches, [ak, , ai] = K.find(x => x[0] === S.met) || K[0];
   const faixaK = K.map(([k, n, i]) => {
     const v = val(id, F.p, i), r = k !== 'ns' && k !== 'g', st = statusKpi(k, i);
-    return `<button type="button" class="mt0" data-a="met" data-i="${k}" aria-pressed="${k === ak}" ${v ? tip(tipPL(id, F.p, i), 1) : ''}><span class="mt-n">${esc(n)}${st && st !== 'e' ? `<i class="nv ${st}" title="${ST_N[st]}"></i><span class="sr">${ST_N[st]}</span>` : ''}</span><span class="kpi-value">${big(!v ? NA : k === 'g' ? br(v[1]) : r ? pc1(pctNS(id, F.p, i)) : mi(v[1]))}</span><span class="ds">${doisD((q, l) => { const c = cmpL(id, F.p, i, q, r ? 'pct' : 'rs'); return delta(polL(i), c && c.d, c ? c.u : '%', l) })}</span></button>`;
+    return `<button type="button" class="mt0" data-a="met" data-i="${k}" ${cel ? 'aria-haspopup="dialog"' : `aria-pressed="${k === ak}"`} ${v ? tip(tipPL(id, F.p, i), 1) : ''}><span class="mt-n">${esc(n)}${st && st !== 'e' ? `<i class="nv ${st}" title="${ST_N[st]}"></i><span class="sr">${ST_N[st]}</span>` : ''}</span><span class="kpi-value">${big(!v ? NA : k === 'g' ? br(v[1]) : r ? pc1(pctNS(id, F.p, i)) : mi(v[1]))}</span><span class="ds">${doisD((q, l) => { const c = cmpL(id, F.p, i, q, r ? 'pct' : 'rs'); return delta(polL(i), c && c.d, c ? c.u : '%', l) })}</span></button>`;
   }).join('');
+  return `<section class="card res" id="x-res"><div class="ch-h"><div><h2>Resultado</h2><p class="meta">${esc(perN(F.p))}. Toque em um número para ver a conta por loja.</p></div>${IR({ v: 'pl', linha: ai }, 'Abrir no P&L', ' ')}</div>
+ <div class="mts" role="group" aria-label="Escolha o número">${faixaK}</div>
+ ${cel ? '' : `<div class="res-b">${contaNum()}</div>`}</section>`;
+}
+// A conta do número escolhido. No computador fica embaixo da faixa; no celular abre em uma folha.
+function contaNum() {
+  const id = F.loja, um = isLoja(real(id)), K = KP(), at = K.find(x => x[0] === S.met) || K[0], [ak, an, ai] = at, ra = !['ns', 'g'].includes(ak);
   const v = val(id, F.p, ai), f = x => ak === 'g' ? br(x) : mi(x), guarda = F.linha; F.linha = ai; const rk = desvio(); F.linha = guarda;
   const cen = v ? grupos([{ n: um ? nomeLoja(id) : nomeLoja(id), k: ra ? `<small>${esc(pc1(pctNS(id, F.p, ai)))} de Net Sales</small>` : '', g: [['c25', mostra(ai, v[0]), `${ANO() - 1}: ${f(mostra(ai, v[0]))}`], ['c26', mostra(ai, v[1]), `Real: ${f(mostra(ai, v[1]))}`], ['corc', mostra(ai, v[2]), `Budget: ${f(mostra(ai, v[2]))}`]], t: tipPL(id, F.p, ai) }]) : vazioT('Sem dado para este recorte.');
-  return `<section class="card res"><div class="ch-h"><div><h2>Resultado</h2><p class="meta">${esc(perN(F.p))}. Toque em um número para ver a conta por loja.</p></div>${IR({ v: 'pl', linha: ai }, 'Abrir no P&L', ' ')}</div>
- <div class="mts" role="group" aria-label="Escolha o número">${faixaK}</div>
- <div class="res-b">${rk}<section class="card" id="x-cen"><div class="ch-h"><div><h2>${esc(an)}, ${esc(nomeLoja(id))}</h2><p class="meta">${lente(ai) < 0 ? 'Custo em valor absoluto' : ak === 'g' ? 'Guests, in + off' : 'Em R$'}</p></div>${info(ak)}</div>${cen}${um ? '' : somam(ai)}${um || !['g', 'ns'].includes(ak) ? linhaEr(id) : recente()}</section></div></section>`;
+  return `${rk}<section class="card" id="x-cen"><div class="ch-h"><div><h2>${esc(an)}, ${esc(nomeLoja(id))}</h2><p class="meta">${lente(ai) < 0 ? 'Custo em valor absoluto' : ak === 'g' ? 'Guests, in + off' : 'Em R$'}</p></div>${info(ak)}</div>${cen}${um ? '' : somam(ai)}${um || !['g', 'ns'].includes(ak) ? linhaEr(id) : recente()}</section>`;
+}
+function folhaNum() {
+  const id = F.loja, [ak, an, ai] = KP().find(x => x[0] === S.met) || KP()[0], v = val(id, F.p, ai), rz = !['ns', 'g'].includes(ak); if (F.v !== 'visao') return null;
+  return [an, `<div class="n-cab"><p class="kpi-value">${big(!v ? NA : ak === 'g' ? br(v[1]) : rz ? pc1(pctNS(id, F.p, ai)) : mi(v[1]))}</p><p class="ds">${doisD((q, l) => { const c = cmpL(id, F.p, ai, q, rz ? 'pct' : 'rs'); return delta(polL(ai), c && c.d, c ? c.u : '%', l) })}</p><p class="meta">${esc(nomeLoja(id))}, ${esc(perN(F.p))}</p></div>${contaNum()}`, IR({ v: 'pl', linha: ai }, 'Abrir no P&L', ' ')];
 }
 function linhaEr(id) {
   const e = V.eb[id]; if (!e) return ''; const xs = e.p.map((_, i) => 'P' + String(i + 1).padStart(2, '0')), y = e.p.map(x => 100 * x), z = y.length - 1;
@@ -616,9 +673,13 @@ function gerenteLoja() {
   const s = byId[real(F.loja)], gm = D.pessoas.filter(p => p.r === 'g' && p.on && p.s === s.id), u = D.uso.lojas[s.id], ac = D.acoes.filter(x => x.s === s.id && x.st !== 'cancelada');
   return `<section class="card"><div class="ch-h"><div><h2>Tarefas da loja</h2><p class="meta">${gm.length ? `Gerente liberado: ${esc(list(gm.map(p => p.n)))}. ${br(sum(u || []))} usos em 7 dias.` : 'Nenhum gerente desta loja está liberado no Brain.'}</p></div></div>${ac.length ? `<ul class="tls est">${ac.map(a => cartaoT([a])).join('')}</ul>` : `<div class="nada0"><p>Nenhuma tarefa ainda. Mande a primeira a partir de um tema acima.</p></div>`}${gm.length ? '' : `<div class="acts">${btn('tab', 'acessos', 'Liberar gerente')}</div>`}</section>`;
 }
+// Até que dia vai cada fonte, à vista na primeira tela. A lista e as datas vêm do servidor.
+const datas = () => `<section class="card" id="datas"><div class="ch-h"><div><h2>Até que dia vão os dados</h2><p class="meta">As comparações com ${ANO() - 1} e Budget param no último dado recebido. Previsão aparece marcada.</p></div></div><ul class="dts">${D.fontes.map(f => `<li><span>${esc(f.n)}</span><b>${esc(ate(f.id))}</b></li>`).join('')}</ul></section>`;
+// As fases do projeto: hoje os arquivos entram à mão; depois, integração automática
+const fases = () => '<section class="card" id="fases"><div class="ch-h"><h2>Como os dados chegam</h2></div><ol class="fz"><li class="on"><b>Fase 1, agora</b><p>Envio manual. Os números vão até a data do último arquivo recebido.</p></li><li><b>Próximas fases</b><p>Integração automática de todos os dados, em tempo real, sem envio manual.</p></li></ol></section>';
 function visao() {
-  if (isLoja(real(F.loja))) return frase() + `<div class="duo"><div class="col0">${alertas()}${gerenteLoja()}</div>${lugar()}</div>` + resultado() + daLoja() + sugeridas();
-  return frase() + tira() + alertas() + resultado() + nove() + queue();
+  if (isLoja(real(F.loja))) return frase() + `<div class="duo"><div class="col0">${alertas()}${gerenteLoja()}</div>${lugar()}</div>` + resultado() + daLoja() + sugeridas() + datas();
+  return frase() + tira() + alertas() + resultado() + nove() + queue() + datas();
 }
 const HZ = ['0 a 30 dias', '31 a 90 dias', '3 a 12 meses'], HD = [30, 90, 270];
 const jaTem = a => D.acoes.some(x => x.s === a[0] && (x.o?.k === 'voc' + a[1] || x.x === a[3].slice(0, 280)) && x.st !== 'cancelada');
@@ -727,7 +788,7 @@ function reservas() {
  ${fig('resl', `Reservas: ${mn(F.m)} vs. ${mn(M[i - 12])} por loja`, barras(concentra(lj9, x => x.d)), { s: `${dz ? fc + ' ' : ''}Reservas atendidas. Primeiro, onde mais faltou reserva.`, i: 'tag', p: 'Reservas por loja', k: 1, f: dz && cut.length ? esc(cut.map(s => `O real de ${s.n} vai até ${s.dez[1]}. `).join('')) : '', t: [['Loja', mn(M[i - 12]), mn(F.m), 'Variação', 'Diferença'], lj9.map(x => lin(x.id, [nmL(x.s, 'inf'), num(tagV(x.id, i - 12)), num(tagV(x.id, i)), cd('reservas', x.v), { t: sgm(x.d, br), v: x.d }]))] })}
  ${um ? '' : fig('resj', 'Reservas de cada loja, mês a mês', () => janelas('resj', jan, { xs: M.slice(12).map(m => MES[+m.slice(5) - 1]), zero: 1, tip: (x, k) => Tr(x.id, k), al: x => `reservas em ${mn(F.m)}: ${x.val}` }) + `<p class="leg">${AM('l26', RE())}${AM('l25', LY())}${AM('lfc', 'Forecast')}</p>`, { s: `Todas na mesma escala. Primeiro, a maior queda em ${mn(F.m)}.`, i: 'tag', p: 'Reservas por loja e mês', k: 2, t: [['Loja', ...m0], jan.map(x => [nmL(byId[x.id], 'inf'), ...x.x.map(q => num(q))])] })}`], ['site', 'Site', () => `
  ${fig('fun', 'Funil do site em ' + mn(fi[0]), funil(fi, fP), { s: `<span class="bdg info">Nível rede</span> não há quebra por loja${fi[0] !== F.m ? '. Último mês com dado' : ''}`, i: 'fun', p: 'Funil do site', t: [['Mês', 'Sessões do site', 'Página da unidade', 'Início de reserva', 'Reserva concluída', 'Ponta a ponta'], V.funil.map(f => [mn(f[0]), ...f.slice(1).map(x => num(x)), pct(100 * f[4] / f[1], 2)])] })}`], ['midia', 'Marketing e mídia', () => `${fig('mkt', `Marketing P12: ${mi(tm[1])} previstos, ${sg(vs(tm[1], tm[0]))} vs. referência`, grupos(mk.map(x => { const d = x[2] - x[1]; return { n: forn(x[0]), k: d ? `<small><span class="d ${tom('marketing', d)}">${sgm(d, rs)}</span></small>` : '<small>igual à referência</small>', g: [['corc', x[1], mi(x[1])], ['c26', x[2], mi(x[2])]], t: { h: `${forn(x[0])} · Marketing P12`, b: ['Forecast'], r: [['Referência', rs(x[1])], ['Revisado em 07/12', rs(x[2])]], d: [dif('marketing', 'Variação', sgm(d, rs), vs(x[2], x[1]))], n: x[3], f: 'Previsão de Marketing P12, rede' } } }), { c: 'lg' }) + `<p class="leg">${AM('corc', 'Referência')}${AM('c26', 'Revisado 07/12')}</p>`, { s: `${fc} Rede, por fornecedor ou componente. Total da referência: ${mi(tm[0])}.`, i: 'mkp', p: 'Previsão de Marketing do P12', f: `Mais ${br(V.mkt0)} itens estão zerados na planilha.`, e: 'Rede', t: [['Fornecedor ou componente', 'Referência', 'Revisado 07/12', 'Variação', 'Classificação'], mk.map(x => [forn(x[0]), din(x[1]), din(x[2]), { t: sgm(x[2] - x[1], rs0), v: x[2] - x[1], h: `<span class="d ${tom('marketing', x[2] - x[1])}">${sgm(x[2] - x[1], rs0)}</span>` }, x[3]])] })}
- <section class="card"><div class="ch-h"><div><h2>KPIs de mídia</h2><p class="meta">Rede, dados até ${mn(ge[0][2])}</p></div>${info('mid')}</div><div class="num sol"><div class="mts q8">${ge.map(x => { const [mo, yo] = varM(x[5]), pk = POLM[x[1]] || 'alcance', ma = MES[(+x[2].slice(5) + 10) % 12]; return quadroK({ n: LMID[x[1]] || x[1], p: mn(x[2]), v: un(x), d: (ok(mo) ? delta(pk, mo, '%', 'vs. ' + ma) : '') + delta(pk, yo, '%', vy, { sem: 'Sem base de ' + y0 }), t: { h: `Rede · ${LMID[x[1]] || x[1]} · ${mn(x[2])}`, r: [['Valor', uex(x)]], d: [...(ok(mo) ? [dif(pk, 'vs. ' + ma, '', mo)] : []), dif(pk, vy, '', yo)], n: ok(yo) ? '' : 'Sem base de ' + y0 + '.', f: 'Report Executivo' } }) }).join('')}</div></div><div class="g2">${canal('google', 'Google Ads, campanhas de conversão')}${canal('meta', 'Meta Ads, campanhas de conversão')}</div></section>`], ['breve', 'Próximas conexões', () => `<section class="card" id="x-breve"><div class="ch-h"><div><h2>Próximas conexões</h2><p class="meta">${bdg('i', 'Em breve')} O painel vai poder receber estas fontes. Os dados serão adicionados.</p></div></div>${[['Site e mídia', [['Google Analytics'], ['Google Ads', 'com YouTube'], ['Meta Ads', 'Instagram e Facebook'], ['TikTok Ads'], ['LinkedIn Ads'], ['Pinterest Ads'], ['Outras plataformas']]], ['SEO', [['Google Search Console', 'buscas que levam ao site'], ['Google Business Profile', 'a ficha das lojas no Google'], ['Respostas de IA', 'presença nas respostas']]]].map(([h, l]) => `<h3 class="ov">${h}</h3><ul class="breve">${l.map(([x, y]) => `<li><b>${x}</b>${y ? `<span>${y}</span>` : ''}<span>Em breve</span></li>`).join('')}</ul>`).join('')}</section>`]]);
+ <section class="card"><div class="ch-h"><div><h2>KPIs de mídia</h2><p class="meta">Rede, dados até ${mn(ge[0][2])}</p></div>${info('mid')}</div><div class="num sol"><div class="mts q8">${ge.map(x => { const [mo, yo] = varM(x[5]), pk = POLM[x[1]] || 'alcance', ma = MES[(+x[2].slice(5) + 10) % 12]; return quadroK({ n: LMID[x[1]] || x[1], p: mn(x[2]), v: un(x), d: (ok(mo) ? delta(pk, mo, '%', 'vs. ' + ma) : '') + delta(pk, yo, '%', vy, { sem: 'Sem base de ' + y0 }), t: { h: `Rede · ${LMID[x[1]] || x[1]} · ${mn(x[2])}`, r: [['Valor', uex(x)]], d: [...(ok(mo) ? [dif(pk, 'vs. ' + ma, '', mo)] : []), dif(pk, vy, '', yo)], n: ok(yo) ? '' : 'Sem base de ' + y0 + '.', f: 'Report Executivo' } }) }).join('')}</div></div><div class="g2">${canal('google', 'Google Ads, campanhas de conversão')}${canal('meta', 'Meta Ads, campanhas de conversão')}</div></section>`], ['breve', 'Próximas conexões', () => `<section class="card" id="x-breve"><div class="ch-h"><div><h2>Próximas conexões</h2><p class="meta">${bdg('i', 'Em breve')} O painel vai poder receber estas fontes. Hoje, na fase 1, os arquivos são enviados à mão. Nas próximas fases, os dados chegam por integração automática, em tempo real.</p></div></div>${[['Site e mídia', [['Google Analytics'], ['Google Ads', 'com YouTube'], ['Meta Ads', 'Instagram e Facebook'], ['TikTok Ads'], ['LinkedIn Ads'], ['Pinterest Ads'], ['Outras plataformas']]], ['SEO', [['Google Search Console', 'buscas que levam ao site'], ['Google Business Profile', 'a ficha das lojas no Google'], ['Respostas de IA', 'presença nas respostas']]]].map(([h, l]) => `<h3 class="ov">${h}</h3><ul class="breve">${l.map(([x, y]) => `<li><b>${x}</b>${y ? `<span>${y}</span>` : ''}<span>Em breve</span></li>`).join('')}</ul>`).join('')}</section>`]]);
 }
 
 // ---------- Reputação e iFood ----------
@@ -899,13 +960,20 @@ function folhaVer(f) {
 }
 let deF = null;
 const trava = v => { for (const x of [$('col'), $('nav'), document.querySelector('.top'), $('skip')]) x.inert = v }, foca = q => [...document.querySelectorAll(q)].find(e => e.getClientRects().length)?.focus({ preventScroll: true }); // o que ficou atrás não recebe foco
+function folhaRec() {
+  const a = ACEITA[F.v]; if (!a) return null; const lv = Object.fromEntries(rank().map(x => [x.s.id, x.l])), cp = (t, x) => `<div class="cpo"><p class="ov">${t}</p>${x}</div>`, per = a.includes('p') ? RES().map(p => [p, perN(p)]) : a.includes('m') ? V.tag.m.filter(m => m >= ANO()).map(m => [m, mn(m) + (m === V.tag.m.at(-1) ? ' (Forecast)' : '')]).reverse() : a.includes('w') ? V.rev.w.map(w => [w, `Semana W${w}`]).reverse() : [], at = a.includes('p') ? F.p : a.includes('m') ? F.m : F.w;
+  return ['O que você quer ver', cp('Rede', troca('rLj', 'Rede', F.loja, [['brasil_total', 'Brasil'], ['comps', 'BR Comps'], ['non_comps', 'BR Non Comps']])) + cp('Ou uma loja', `<div class="rlj" role="group" aria-label="Lojas">${ST.map(s => `<button type="button" data-a="rLj" data-i="${esc(s.id)}" aria-pressed="${F.loja === s.id}"><span>${esc(s.n)}</span>${marca(lv[s.id], LV[lv[s.id]])}</button>`).join('')}</div>`) +
+    (per.length > 3 ? cp('Período', `<label class="pil" for="r-per"><span class="sr">Período</span><select id="r-per">${per.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(at) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`) : per.length ? cp('Período', troca('rPe', 'Período', at, per)) : '') +
+    (a.includes('cmp') ? cp('Comparar com', troca('rCm', 'Comparar com', F.cmp, [['ambos', 'Os dois'], ['orc', 'Budget'], ['ant', String(ANO() - 1)]])) : '') + (a.includes('un') ? cp('Valores', troca('rUn', 'Valores', F.un, [['rs', 'Em R$'], ['pct', 'Em % de Net Sales']])) : ''), btn('folhaX', '', 'Ver a tela', 'go cheio')];
+}
 function desenhaFolha(novo) {
-  const f = S.fo, e = $('folha'), h = f && (f.t === 'nova' ? folhaNova(f) : folhaVer(f)), rol = e.querySelector('.fm')?.scrollTop || 0;
+  const f = S.fo, e = $('folha'), h = f && (f.t === 'rec' ? folhaRec() : f.t === 'num' ? folhaNum() : f.t === 'nova' ? folhaNova(f) : folhaVer(f)), rol = e.querySelector('.fm')?.scrollTop || 0;
   if (!h) { if (!e.hidden) { e.hidden = true; e.textContent = ''; document.documentElement.classList.remove('preso'); trava(false); deF?.isConnected && deF.focus({ preventScroll: true }) } S.fo = null; return }
   if (e.hidden) deF = document.activeElement; e.hidden = false; document.documentElement.classList.add('preso'); trava(true);
   const at = !novo && e.contains(document.activeElement) ? document.activeElement : null, k = at && (at.id ? '#' + at.id : at.dataset.a ? `[data-a="${at.dataset.a}"][data-i="${CSS.escape(at.dataset.i || '')}"]` : '');
   e.innerHTML = `<div class="fv" data-a="folhaX"></div><section class="fs${novo ? ' ent' : ''}" role="dialog" aria-modal="true" aria-labelledby="fh"><header><h2 id="fh" tabindex="-1">${esc(h[0])}</h2><button type="button" class="ico" data-a="folhaX" aria-label="Fechar">${ico('x')}</button></header><div class="fm">${h[1]}</div>${h[2] ? `<footer>${h[2]}</footer>` : ''}</section>`;
   const m = e.querySelector('.fm'); if (novo) { $('fh').focus({ preventScroll: true }); if (f.t === 'ver') m.scrollTop = 0 } else { m.scrollTop = rol; (k && e.querySelector(k) || $('fh')).focus({ preventScroll: true }) }
+  if (f.t === 'num') pinta();
 }
 async function fala(fn, args) {
   if (busy) return null; busy = true;
@@ -913,6 +981,7 @@ async function fala(fn, args) {
 }
 const muT = async (id, acao, valor, msg) => { const r = await fala('painel_tarefa_muda', { id: +id, acao, valor: valor ?? null }); if (r) { draw(); if (msg) toast(msg) } return r };
 const AT = {
+  rec: () => abreFolha({ t: 'rec' }), rLj: i => muda({ loja: i }), rPe: i => muda({ p: i }), rCm: i => muda({ cmp: i }), rUn: i => muda({ un: i }), rever: () => { fechaTudo(); abertura() }, retour: () => { fechaTudo(); tour() },
   libera: () => { S.fo = null; desenhaFolha(); ACT.tab('acessos') },
   direct: i => { const [s, n] = i.split('|'); abreSinal(s, +n || 0) }, maisP: () => { S.abre.pr = true; draw() },
   nova: s => abreFolha({ t: 'nova', s: s ? [s] : [], x: '', due: iso(today() + 3 * DAY) }),
@@ -1005,7 +1074,7 @@ function acessos() {
 const FS = a => a.ok ? ['e', 'No Brain'] : a.sub ? ['o', 'Trocado por um envio mais novo'] : ['a', 'Recebido, ainda fora do Brain'];
 function dados() {
   const st = D.fontes.filter(stale), f = src(S.src), L = [...D.fontes].sort((a, b) => stale(b) - stale(a));
-  return topo(st.length ? `${pl(st.length, 'fonte está atrasada', 'fontes estão atrasadas')}: <span>${esc(list(st.map(s => s.n)))}.</span>` : 'As fontes estão em dia.', 'Até as conexões automáticas existirem, os arquivos entram por aqui.', '<b>Arquivos</b>') +
+  return topo(st.length ? `${pl(st.length, 'fonte está atrasada', 'fontes estão atrasadas')}: <span>${esc(list(st.map(s => s.n)))}.</span>` : 'As fontes estão em dia.', 'Nesta primeira fase, os arquivos entram por aqui, à mão.', '<b>Arquivos</b>') + fases() +
     `<div class="duo"><section class="card"><div class="ch-h"><div><h2>O que o Brain sabe hoje</h2><p class="meta">Primeiro, o que está atrasado</p></div></div><ul class="fo0">${L.map(s => { const l = stale(s), n = age(s); return `<li><div><p><b>${esc(s.n)}</b>${n === null ? '' : bdg(l ? 'a' : 'e', l ? 'Atrasado' : 'No prazo')}</p><p>${s.ate ? 'Até ' + dm(fromIso(s.ate)) : 'Data não informada'}${n === null ? '' : `, ${pl(n, 'dia', 'dias')} de idade`}</p><p class="meta">${esc(s.q)}. Alimenta ${esc(s.u)}.</p></div>${btn('sobe', s.id, 'Subir', '', `aria-label="Subir arquivo de ${esc(s.n)}"`)}</li>` }).join('')}</ul></section>
  <div class="col0"><section class="card" id="upz" tabindex="-1"><div class="ch-h"><h2>Subir arquivos</h2></div><div class="acts" role="group" aria-label="Tipo de arquivo">${D.fontes.map(s => btn('src', s.id, s.n, 'chp', `aria-pressed="${S.src === s.id}"`)).join('')}${btn('src', 'outro', 'Outro', 'chp', `aria-pressed="${S.src === 'outro'}"`)}</div>
  ${S.src ? `<button type="button" class="drop" id="drop" data-a="file"><b>Escolher arquivos${f ? ' de ' + esc(f.n) : ''}</b><span class="meta">ou arraste para cá. CSV, Excel, PDF, ZIP, JSON ou Parquet, até 50 MB cada</span></button><p class="meta">${f ? `Formato esperado: ${esc(f.f)}.` : 'Qualquer outro relatório que ajude o Brain.'}</p>` : '<div class="nada0"><p>Escolha primeiro o tipo do arquivo.</p></div>'}
@@ -1042,7 +1111,7 @@ async function subir(files) {
 const SUG = { visao: ['Quais lojas mais explicam o desvio de Net Sales contra o Budget?', 'O que mudou contra ' , 'Onde devo agir primeiro esta semana?'], pl: ['Que linhas de custo mais passaram do Budget?', 'O desvio veio de Traffic ou de PPA?', 'O que segurou a EBITDAR Margin?'], reservas: ['Como estão as reservas de dezembro contra o ano passado?', 'Em que etapa do site mais se perde reserva?', 'Que lojas mais caíram em reservas em novembro?'], reputacao: ['Que loja mais piorou nas avaliações?', 'O que as avaliações sugerem fazer nos próximos 30 dias?', 'Onde o iFood mais atrasa?'], equipe: ['Que lojas estão em risco de perder equipe?', 'Labor acima do Budget anda junto com retenção baixa?', 'Onde o Head Count está abaixo do Budget?'] };
 const sugs = () => (SUG[F.v] || SUG.visao).map(x => x.endsWith('contra ') ? x + (ANO() - 1) + '?' : x);
 const FT = { pl_rede: 'P&L por loja', pl_loja: 'P&L detalhado', ebitdar: 'EBITDAR Margin, BOLT', tagme: 'Reservas do Tagme', reviews: 'Avaliações por semana', ifood: 'iFood por semana', equipe: 'Retenção e Head Count', funil: 'Funil do site', prioridades: 'Prioridades do Brain', voc: 'Ações sugeridas pelas avaliações' };
-const IAC = matchMedia('(max-width:767px)'); IAC.addEventListener('change', () => { if (!S.fo) trava(!!S.abre.ia && IAC.matches) }); // no celular o assistente cobre a tela
+const IAC = matchMedia('(max-width:767px)'); IAC.addEventListener('change', () => { if (!S.fo) trava(!!S.abre.ia && IAC.matches); if (D) { if (S.fo?.t === 'num') S.fo = null; draw() } }); // no celular o assistente cobre a tela
 function abreIA(q) { S.abre.ia = true; if (q) S.txt = q.length > 60 || /\?$/.test(q) ? q : `O que explica ${q}?`; fechaTudo(1); desenhaIA(); $(V.ia.on ? 'ia-q' : 'ia-x')?.focus() }
 function desenhaIA() {
   const on = !!S.abre.ia && D; $('ia').hidden = !on; $('bt-ia').setAttribute('aria-expanded', !!on); document.body.classList.toggle('com-ia', !!on); if (!S.fo) trava(!!on && IAC.matches); if (!on) { $('ia').textContent = ''; return }
@@ -1105,7 +1174,7 @@ function draw(top) {
   TB = {}; CH = {}; TT = []; $('tip').hidden = true; menuLado(); $('filtros').innerHTML = filtros(); $('filtros').hidden = !ACEITA[F.v];
   const ex = S.tela && S.ex.find(x => x.id === S.tela); if (ex) $('filtros').hidden = true;
   try { $('main').innerHTML = ex ? telaExtra(ex) : TABS[F.v]() } catch (e) { console.error(e); $('main').innerHTML = `<div class="card vz" role="alert"><h2>Esta tela não abriu</h2><p>Um dado veio diferente do esperado. As outras telas seguem funcionando.</p><div class="acts">${btn('denovo', '', 'Tentar novamente', 'go')}</div></div>` }
-  pinta(); sombra(); document.title = `${VN[F.v] || GES.find(g => g[0] === F.v)?.[1]} · ${D.marca}`; desenhaIA(); desenhaFolha(); $('veu').hidden = !(S.abre.menu || S.abre.f);
+  pinta(); sombra(); $('tn').textContent = ex ? ex.titulo : GES.find(g => g[0] === F.v)?.[2] || ''; document.title = `${VN[F.v] || GES.find(g => g[0] === F.v)?.[1]} · ${D.marca}`; desenhaIA(); desenhaFolha(); $('veu').hidden = !(S.abre.menu || S.abre.f);
   if (top) { scrollTo(0, 0); $('main').focus({ preventScroll: true }) } else { document.querySelectorAll('#main .scroll').forEach((e, i) => { if (rol[i]) e.scrollLeft = rol[i] }); if (k) document.querySelector(k)?.focus({ preventScroll: true }) }
 }
 const sombra = () => document.querySelectorAll('.scroll').forEach(e => e.classList.toggle('mais-d', e.scrollWidth - e.clientWidth - e.scrollLeft > 4));
@@ -1114,9 +1183,9 @@ function route() { if (!D) return; S.tela = ''; const a = F; F = lerUrl(); S.con
 const ACT = {
   tema: () => { const e = document.documentElement.dataset.theme !== 'dark'; try { localStorage.setItem(FUNDO, e ? 'escuro' : 'claro') } catch { } pintaTema(e) },
   out: () => sair('Você saiu.'), denovo: async () => { const f = !D; $('main').innerHTML = esqueleto(); try { await carregar(); if (f) return abrir(); draw(); toast('Dados atualizados.') } catch (e) { if (e.message !== 'fim') falhou(e.message) } },
-  tab: i => { S.tela = ''; vai({ v: i }) }, extra: i => { const x = S.ex[+i]; if (!x) return; fechaTudo(); S.abre.ia = false; S.tela = x.id; draw(1); extras() }, exX: () => { S.tela = ''; draw(1) }, ir: i => vai(JSON.parse(i)), fecha: () => fechaTudo(), menu: () => { const v = !S.abre.menu; fechaTudo(); S.abre.menu = v; menuLado(); $('veu').hidden = !v }, abreF: () => { S.abre.f = !S.abre.f; $('veu').hidden = !S.abre.f; $('filtros').querySelector('.fbody').classList.toggle('on', S.abre.f);  },
-  met: k => { S.met = k; draw() }, vis: k => { S.vis = k; S.ord = ['ns', 1]; draw() }, aba: k => { S.aba = k; draw() }, vaiA: () => { const e = $('aten'); e.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); e.focus({ preventScroll: true }) },
-  gu: g => muda({ g }), sobe: i => { S.src = i; draw(); const e = $('upz'); e.scrollIntoView({ block: 'nearest' }); e.focus({ preventScroll: true }) },
+  tab: i => { if (i === F.v && !S.tela && scrollY > 40) { fechaTudo(); return scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) } S.tela = ''; vai({ v: i }) }, extra: i => { const x = S.ex[+i]; if (!x) return; fechaTudo(); S.abre.ia = false; S.tela = x.id; draw(1); extras() }, exX: () => { S.tela = ''; draw(1) }, ir: i => { if (['num', 'rec'].includes(S.fo?.t)) { S.fo = null; desenhaFolha() } vai(JSON.parse(i)) }, fecha: () => fechaTudo(), menu: () => { const v = !S.abre.menu; fechaTudo(); S.abre.menu = v; menuLado(); $('veu').hidden = !v }, abreF: () => { S.abre.f = !S.abre.f; $('veu').hidden = !S.abre.f; $('filtros').querySelector('.fbody').classList.toggle('on', S.abre.f);  },
+  met: k => { S.met = k; if (IAC.matches) return abreFolha({ t: 'num' }); draw() }, vis: k => { S.vis = k; S.ord = ['ns', 1]; draw() }, aba: k => { S.aba = k; draw() }, vaiA: () => { const e = $('aten'); e.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); e.focus({ preventScroll: true }) },
+  gu: g => muda({ g }), jnT: i => { S.abre['jn-' + i] = !S.abre['jn-' + i]; draw() }, sobe: i => { S.src = i; draw(); const e = $('upz'); e.scrollIntoView({ block: 'nearest' }); e.focus({ preventScroll: true }) },
   pf: k => { S.pf = k; draw() },
   conf: i => { S.conf = i; draw() },
   on: async i => { const [p, v] = i.split('|'); S.conf = ''; await gravar('painel_pessoa_muda', { id: p, campo: 'on', valor: v === '1' }, v === '1' ? 'Acesso reativado.' : 'Acesso suspenso.'); draw() },
@@ -1136,23 +1205,31 @@ function perto(p, r, fixo) { const w = p.offsetWidth, h = p.offsetHeight; p.styl
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'), m = e.target.closest('.mn'); document.querySelectorAll('.mn[open]').forEach(d => { if (d !== m || b) d.open = false });
   if (!$('pop').hidden && !e.target.closest('#pop') && !(b && b.dataset.a === 'info')) $('pop').hidden = true;
-  if (!b && D && e.pointerType === 'mouse') { const r = e.target.closest('[data-ir]'); if (r && !e.target.closest('button,a,summary,details,.scroll:not(:has([data-ir]))')) return ACT.ir(r.dataset.ir) }
+  if (!b && D) { const r = e.target.closest('[data-ir]'); if (r && !e.target.closest('button,a,summary,details,.scroll:not(:has([data-ir]))')) return ACT.ir(r.dataset.ir) }
   if (b && !b.disabled && b.getAttribute('aria-disabled') !== 'true' && Object.hasOwn(ACT, b.dataset.a) && (D || ['out', 'denovo'].includes(b.dataset.a))) ACT[b.dataset.a](b.dataset.i, b);
 });
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') { if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'ia-q') { e.preventDefault(); $('fia').requestSubmit() } else if (e.key === 'Enter' && !e.shiftKey && ['tx', 'rx'].includes(e.target.id)) { e.preventDefault(); e.target.form.requestSubmit() } return } const p = $('pop'); if (!p.hidden) { p.hidden = true; p._de?.focus?.() } else if (S.fo) AT.folhaX(); else if (!$('tip').hidden) mostraDica(null); else if (S.abre.ia) ACT.iaX(); else fechaTudo() });
+// No celular, puxar a folha ou o menu para baixo fecha, como nos aplicativos
+let pux = null;
+document.addEventListener('touchstart', e => { const c = e.target.closest?.('.fs>header,.n4.on'), f = c && (c.closest('.fs') || c); pux = f && IAC.matches && !f.scrollTop && !e.target.closest('.ico') ? { f, y: e.touches[0].clientY, d: 0 } : null }, { passive: true });
+document.addEventListener('touchmove', e => { if (!pux) return; pux.d = Math.max(0, e.touches[0].clientY - pux.y); if (pux.d > 6) pux.f.style.transform = `translateY(${pux.d}px)` }, { passive: true });
+for (const t of ['touchend', 'touchcancel']) document.addEventListener(t, () => { if (!pux) return; const { f, d } = pux; pux = null; f.style.transform = ''; if (d > 90) f.classList.contains('fs') ? AT.folhaX() : fechaTudo() });
 // Tooltip: abre com o mouse (atraso curto), com o toque e com o teclado; fecha ao sair, ao tocar fora e com Esc
 let abreT = 0, deT = null;
-function mostraDica(a) {
+function mostraDica(a, pe) {
   const t = $('tip'); clearTimeout(abreT); if (deT) deT.removeAttribute('aria-describedby'); deT = null; if (!a || !a.isConnected) { t.hidden = true; return }
   const o = a.dataset.tt !== undefined ? TT[+a.dataset.tt] : null; t.className = o ? 'rico' : ''; if (o) t.innerHTML = tipHtml(o); else t.textContent = a.dataset.t;
-  t.hidden = false; perto(t, a.getBoundingClientRect()); a.setAttribute('aria-describedby', 'tip'); deT = a;
+  t.hidden = false; t.classList.toggle('pe', !!pe); if (pe) t.style.left = t.style.top = ''; else perto(t, a.getBoundingClientRect()); a.setAttribute('aria-describedby', 'tip'); deT = a;
 }
 const alvoT = e => e.target.closest?.('[data-tt],[data-t]');
 document.addEventListener('pointerover', e => {
   if (e.pointerType === 'touch') return; const a = alvoT(e); realca(e.target.closest?.('[data-lj]')?.dataset.lj); if (a && a === deT) return; clearTimeout(abreT); if (!a) return mostraDica(null);
   abreT = setTimeout(() => mostraDica(a), $('tip').hidden ? 150 : 40);
 });
-document.addEventListener('focusin', e => mostraDica(alvoT(e))); document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { const a = alvoT(e); setTimeout(() => mostraDica(a), 0) } });
+// No toque, passar o dedo nunca abre explicação. Um toque no ponto do gráfico abre, no pé da tela; número que já abre outra coisa só abre essa coisa.
+let dedo = false; document.addEventListener('pointerdown', e => { dedo = e.pointerType === 'touch'; if (dedo && !e.target.closest('#tip')) mostraDica(null) }, true); document.addEventListener('keydown', () => { dedo = false }, true);
+document.addEventListener('focusin', e => { if (!dedo) mostraDica(alvoT(e)) });
+document.addEventListener('click', e => { if (!dedo || !D) return; const a = alvoT(e); if (!a || a.closest('[data-ir]') || a.closest('[data-a]:not([aria-disabled=true])') || a.closest('a,summary')) return; mostraDica(a, 1) });
 document.addEventListener('focusout', () => mostraDica(null)); addEventListener('scroll', () => mostraDica(null), { passive: true }); document.addEventListener('scroll', e => { if (e.target.classList?.contains('scroll')) { sombra(); mostraDica(null) } }, true);
 // A mesma loja acende em todos os gráficos da tela
 let ljA = ''; function realca(id = '') { if (id === ljA) return; ljA = id; document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); if (id) document.querySelectorAll(`[data-lj="${CSS.escape(id)}"]`).forEach(e => e.classList.add('hl')) }
@@ -1172,7 +1249,7 @@ document.addEventListener('change', e => {
   const t = e.target; if (!D) return;
   if (t.id === 'file') { subir(t.files); t.value = '' }
   else if (t.id === 'f-loja' || t.id === 'ia-l') muda({ loja: t.value }); else if (t.id === 'ia-p') muda({ p: t.value });
-  else if (t.id === 'f-per') muda({ [ACEITA[F.v][0]]: ACEITA[F.v][0] === 'w' ? +t.value : t.value }); else if (t.id === 'f-cmp' || t.id === 'ia-k') muda({ cmp: t.value }); else if (t.id === 'f-un') muda({ un: t.value });
+  else if (t.id === 'f-per' || t.id === 'r-per') muda({ [ACEITA[F.v][0]]: ACEITA[F.v][0] === 'w' ? +t.value : t.value }); else if (t.id === 'f-cmp' || t.id === 'ia-k') muda({ cmp: t.value }); else if (t.id === 'f-un') muda({ un: t.value });
   else if (t.dataset.cm) { S.cm[t.dataset.cm] = t.value; draw(); foca(`[data-cm="${t.dataset.cm}"]`) } else if (t.dataset.cl) { S.cl[t.dataset.cl] = +t.value; draw(); foca(`[data-cl="${t.dataset.cl}"]`) }
   else if (t.dataset.dt) { if (t.value && t.value >= iso(today())) AT[t.dataset.dt](t.dataset.pre + t.value) }
   else if (t.dataset.t0) { S.off = t.checked ? S.off.filter(x => x !== t.dataset.t0) : [...S.off, t.dataset.t0]; S.abre.calc = true; draw() }

@@ -12,12 +12,15 @@
 <link rel="apple-touch-icon" href="icone-celular-180.png">
 <!-- Nenhum dado fica neste arquivo. Os números vêm do servidor, só depois da entrada, e o servidor confere a permissão em cada pedido. -->
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=10">
+<link rel="stylesheet" href="painel.css?v=11">
+<link rel="stylesheet" href="../abertura.css?v=1">
 <script src="../https.js"></script>
 <script defer src="vendor/supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
 <script defer src="config.js?v=10"></script>
 <script defer src="formato.js?v=10"></script>
-<script defer src="painel.js?v=10"></script>
+<script defer src="../filme.js?v=1"></script>
+<script defer src="../abertura.js?v=1"></script>
+<script defer src="painel.js?v=11"></script>
 </head>
 <body>
 <div class="gate" id="gate"><div class="gcard">
@@ -46,8 +49,9 @@
 <form id="g-cad" class="form" hidden novalidate>
 <p class="ps0"><i class="on"></i><i class="on"></i>Passo 2 de 2, aplicativo</p>
 <p>Primeira vez: ligue o painel ao aplicativo autenticador do seu celular. Pode ser o Google Authenticator, o Microsoft Authenticator ou o app Senhas do iPhone.</p>
-<ol class="gp"><li>No aplicativo, toque em adicionar conta e aponte a câmera para esta imagem.<img id="qr" alt="Imagem para ler com o aplicativo autenticador" width="176" height="176">
-<details><summary>Estou com o painel aberto no próprio celular</summary><p><a class="lnk" id="qr-a" rel="noreferrer">Abrir no aplicativo</a>. Se não abrir, copie esta chave no aplicativo:</p><code id="qr-k"></code></details></li>
+<ol class="gp"><li><div id="q-cam">No aplicativo, toque em adicionar conta e aponte a câmera para esta imagem.<img id="qr" alt="Imagem para ler com o aplicativo autenticador" width="176" height="176"></div>
+<details id="q-cel"><summary id="q-s">Estou com o painel aberto no próprio celular</summary><p>Toque para guardar o acesso no aplicativo de códigos deste celular.</p><a class="b go" id="qr-a" rel="noreferrer">Abrir no aplicativo</a><p>Não abriu? Copie esta chave e cole no aplicativo, em adicionar conta.</p><code id="qr-k"></code><button type="button" class="b" id="qr-c">Copiar a chave</button></details>
+<details id="q-o" hidden><summary>Usar o aplicativo de outro aparelho</summary><p>Aponte a câmera do outro aparelho para esta imagem.</p><div id="q-out"></div></details></li>
 <li><label for="ccode">Digite o código de 6 números que aparece nele<input id="ccode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label></li></ol>
 <button class="b go" id="center">Concluir o cadastro</button>
 <p class="meta">Não mostre esta imagem nem a chave a ninguém. A MUBB nunca pede códigos.</p></form>
@@ -57,7 +61,7 @@
 </div></div>
 <div id="app" hidden>
 <a class="skip" href="#main" id="skip">Ir para o conteúdo</a>
-<header class="top"><div class="brand" id="brand" translate="no" role="img" aria-label="Fogo Brain"><i class="sbl"></i></div><div id="filtros" class="filtros"></div><span class="sp"></span><button type="button" class="bt-tema" data-a="tema" id="bt-tema"></button><button type="button" class="ia-bt" data-a="ia" data-i="" id="bt-ia" aria-expanded="false"></button><details class="mn who"><summary aria-label="Seu acesso"><span id="ini"></span></summary><div><p id="who"></p><p class="meta">Acesso: Manager</p><div id="extras"></div><button type="button" data-a="out">Sair</button></div></details></header>
+<header class="top"><div class="brand" id="brand" translate="no" role="img" aria-label="Fogo Brain"><i class="sbl"></i></div><p class="tn only-m" id="tn"></p><div id="filtros" class="filtros"></div><span class="sp"></span><button type="button" class="bt-tema" data-a="tema" id="bt-tema"></button><button type="button" class="ia-bt" data-a="ia" data-i="" id="bt-ia" aria-expanded="false"></button><details class="mn who"><summary aria-label="Seu acesso"><span id="ini"></span></summary><div><p id="who"></p><p class="meta">Acesso: Manager</p><div id="extras"></div><button type="button" data-a="rever">Ver a abertura</button><button type="button" data-a="retour">Fazer o tour</button><button type="button" data-a="out">Sair</button></div></details></header>
 <nav id="nav" aria-label="Telas"></nav>
 <div id="col"><main id="main" tabindex="-1"></main></div>
 <aside id="ia" aria-label="Perguntas ao Brain" hidden></aside>

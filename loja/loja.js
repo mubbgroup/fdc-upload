@@ -38,7 +38,7 @@ async function pede(op, extra = {}, volta) {
 
 // ---------- entrada ----------
 let tg = '', D = null, EU = null, tela = 'hoje', aba = 'per', abertas = false, visto = 0, lido = {};
-const porta = h => { D = EU = null; $('app').hidden = true; for (const i of ['main', 'loja', 'ate', 'marca', 'eu', 'nav', 'faixa', 'folha']) $(i).textContent = ''; $('gate').hidden = false; $('porta').innerHTML = '<h1>Painel da loja</h1>' + h; if ($('folha').open) $('folha').close() };
+const porta = h => { D = EU = null; document.querySelectorAll('.abre,.tour').forEach(e => e.dispatchEvent(new Event('fecha-ja'))); $('app').hidden = true; for (const i of ['main', 'loja', 'ate', 'marca', 'eu', 'nav', 'faixa', 'folha']) $(i).textContent = ''; $('gate').hidden = false; $('porta').innerHTML = '<h1>Painel da loja</h1>' + h; if ($('folha').open) $('folha').close() };
 const chatDe = c => c === 'whatsapp' ? 'WhatsApp' : c === 'telegram' ? 'Telegram' : 'chat';
 const T = {
   abrindo: () => porta('<p class="lead">Abrindo…</p>'),
@@ -55,7 +55,7 @@ const T = {
 let linkNovo = '', canal = '', ocupado = false;
 async function carregar() {
   const r = await pede('dados');
-  if (r.r === 'ok') { D = r.d; EU = r; visto = Date.now(); return mostra() }
+  if (r.r === 'ok') { D = r.d; EU = r; visto = Date.now(); mostra(); if (window.JA_VIU && !JA_VIU(VIU)) abertura(); return }
   if (r.e === 'entrar') return r.canal ? T.codigo(r.canal) : EU ? T.fim() : tg ? T.velho() : T.sem();
   if (r.e === 'sem_loja') return T.loja();
   if (EU && r.e === 'rede') return; // sem internet: fica o que já estava na tela, com a data de cada número
@@ -143,6 +143,49 @@ function linhas(id, xs, series, f, ler) {
 }
 const LER = {}, graf = (id, xs, s, f, ler) => { LER[id] = ler; return linhas(id, xs, s, f, ler) };
 
+// ---------- primeiro acesso: abertura e tour. Só textos, nenhum número ----------
+const VIU = 'loja-abertura-1', noChat = () => tg ? 'no Telegram' : 'no chat';
+async function abertura() {
+  const el = (t, c, x) => { const e = document.createElement(t); e.className = c; e.textContent = x; return e }, V = [0, -1.62, 0], C = [0, -.95, 0], G = [0, 1.55, 0], junta = (...l) => { const f = document.createDocumentFragment(); f.append(...l); return f };
+  const fontes = [['Vendas', -1, .95], ['Reservas', 0, 1.38], ['Avaliações', 1, .95], ['Clientes', -1.04, -.85], ['Equipe', 0, -1.22], ['iFood', 1.04, -.85]], q = EU.nome && EU.nome !== 'Gerente' ? `Oi, ${EU.nome}.` : 'Oi.';
+  const r = await ABERTURA({
+    nome: 'Conheça o seu parceiro de IA', vias: [...fontes.map(([, x, y], i) => [[x, y, 0], [x / 2 + y * .3, y / 2 - x * .2, .25], [x * .3, y * .3, 0], 0, 3, i / 9]),
+      [[0, -.5, 0], [-.18, -.75, .2], C, 1, 3], [C, [.18, -.75, .2], [0, -.5, 0], 1, 3, .5], [C, [-.1, -1.28, .1], V, 1, 2], [V, [.1, -1.28, .1], C, 1, 2, .5], [G, [-.2, 1, .2], [0, .5, 0], 2, 3], [[0, .5, 0], [.2, 1, .2], G, 2, 2, .3]],
+    nos: [...fontes.map(([t, x, y]) => ({ x, y, t, c: y > 0 ? 'cima' : '', em: [1] })), { x: 0, y: G[1], t: 'Gestão', c: 'dir gr', em: [3] }, { x: 0, y: C[1], t: tg ? 'Telegram' : 'Chat', c: 'dir gr', em: [2, 3] }, { x: 0, y: V[1], t: 'Você', c: 'dir gr', em: [2, 3] }],
+    cenas: [
+      { t: `${q} Eu sou o seu parceiro de IA.`, p: `Trabalho com você na loja ${D.loja}. Eu leio os números, você cuida do salão e do time.`, z: 1.42 },
+      { t: 'Eu acompanho tudo da sua loja.', p: 'Vendas, reservas, avaliações, clientes, equipe e iFood viram um resumo curto. Você vê só a sua loja.', z: 1.02, b: .8, g: [0], y: .06 },
+      { t: `Fale comigo ${noChat()}, do seu jeito.`, p: 'Respondo pergunta e leio foto do salão, do buffet ou de um relatório.', y: -.5, z: 1.25, b: .78, g: [1], extra: () => junta(el('p', 'ab-f eu', 'Briefing da equipe'), el('p', 'ab-f', 'Preparei um resumo curto para você ler com o time na abertura.'), el('p', 'ab-q', 'Exemplo de conversa')) },
+      { filme: true, aviso: 'Cena ilustrativa', y: -1.5, z: 5, b: .78, br: .3, g: [], t: 'Um dia na loja, com a IA ao seu lado.', p: 'Com a loja fechada, eu separo as prioridades. No turno, o aviso chega, você decide, orienta o time e o cliente é bem atendido. Os avisos automáticos chegam em breve.', batidas: [
+        { em: 'noite', t: 'A loja fecha. Eu continuo.', p: 'Leio o dia que passou e separo o que importa para amanhã.', c: { k: 'lista', t: 'Prioridades de amanhã', l: ['Reservas do almoço', 'Avaliações da semana', 'Equipe do pico'] } },
+        { em: 'abre', t: 'Você abre com o foco do dia pronto.', p: 'Os clientes chegam, e você já sabe onde olhar primeiro.' },
+        { em: 'pulso', t: 'O aviso chega no seu pulso.', p: 'O relógio mostra a mesma mensagem do celular. Os avisos automáticos chegam em breve.', c: { k: 'pulso', em: 'pulso', alto: 1, de: D.marca || 'Sua IA', t: 'O salão vai encher', x: 'Reforce os passadores na entrada.' } },
+        { em: 'fone', t: 'Eu digo o porquê e o que fazer.', p: 'O motivo, a ação sugerida e um toque para assumir a tarefa.', c: { k: 'fone', em: 'fone', alto: 1, de: 'Exemplo de conversa', x: 'Clientes pediram mais atenção no pico.', a: 'Sugestão: mais um passador nas mesas da entrada.', ok: 'Vou fazer' } },
+        { em: 'pc', t: 'No computador, a visão completa.', p: 'Vendas, reservas, avaliações e equipe da sua loja, lado a lado.', c: { k: 'tela', em: 'pc', baixo: 1, lado: 'dir', t: 'A loja no caminho da meta', x: 'Exemplo, sem dados reais' } },
+        { em: 'orienta', t: 'Você volta para o salão.', p: 'E orienta o time com a prioridade clara.', c: { k: 'fala', em: 'cab', x: 'Vamos reforçar as mesas da entrada?' } },
+        { em: 'serve', t: 'O cliente é bem atendido.', p: 'Carne na hora, mesa cuidada e você por perto.' },
+        { em: 'meta', t: 'E a meta fica mais perto.', p: 'Seu funcionário de IA, ao seu lado 24 horas por dia.', c: { k: 'meta', lado: 'dir', t: 'Meta do dia', x: 'Exemplo' } }] },
+      { t: 'Do começo ao fim do turno.', p: 'Eu sugiro. Quem conhece a loja e decide é você.', y: -.05, z: 1, b: .72, g: [1, 2], extra: () => { const d = el('div', '', ''); for (const [a, b] of [['Antes de abrir', 'Peça o briefing da equipe.'], ['No turno', 'Tire dúvidas ou mande uma foto.'], ['Da gestão', `As tarefas chegam ${noChat()}, e você responde por lá.`]]) { const x = el('div', 'ab-h', ''); x.append(el('b', '', a), el('span', '', b)); d.append(x) } return d } }],
+    fim: [['tour', 'Ver como funciona'], ['painel', 'Ir direto à minha loja']]
+  });
+  if (!D || r === 'sair') return; JA_VIU(VIU, 1); if (r === 'tour') setTimeout(tour, 700);
+}
+async function tour() {
+  if (!D) return; tela = 'hoje'; mostra(1);
+  await TOUR([
+    { q: '.ab0 h2', t: 'Seu dia em uma frase', p: 'Abra e já saiba como a loja está. O detalhe fica logo abaixo.' },
+    { q: '#parc .card', t: 'O que pedir para mim', p: `Escolha o momento do turno, copie o pedido e mande ${noChat()}.` },
+    { q: '.brf', t: 'Pronto para ler com o time', p: 'O texto do briefing sai dos dados da loja. Copie e ajuste do seu jeito.' },
+    { q: '#nav', t: 'Os números da sua loja', p: 'Resultado, reservas e avaliações ficam aqui embaixo. Para rever a abertura, toque na sua inicial, no alto.' }].filter(p => document.querySelector(p.q)));
+}
+// O que pedir no chat em cada parte do turno. Os três momentos usam pedidos que o robô já entende.
+const PEDE = [['Antes de abrir', [['briefing da equipe', 'Um resumo curto para ler com o time'], ['bom dia', 'O que vai bem e até 3 pontos de atenção']]], ['No turno', [['Como estão minhas reservas?', 'O mês contra o ano passado'], ['O que puxou o custo da mercadoria?', 'A conta que mais pesou']]], ['No fechamento', [['O que mudou nas avaliações?', 'O que os clientes elogiam e o que incomoda'], ['tarefas', 'O que a gestão pediu e está em aberto']]]];
+let momento = -1;
+function parceiro() {
+  const h = new Date().getHours(), m = momento < 0 ? h < 12 ? 0 : h < 21 ? 1 : 2 : momento, l = PEDE[m][1].filter(([x]) => D.pl || !/custo/.test(x));
+  return `<section id="parc"><h2>Seu parceiro de IA</h2><p class="lead">Copie um pedido e mande ${noChat()}, ou escreva do seu jeito.</p><div class="card"><div class="seg" role="group" aria-label="Momento do turno">${PEDE.map(([n], i) => `<button data-a="momento" data-i="${i}" aria-pressed="${i === m}">${n}</button>`).join('')}</div><ul class="ped">${l.map(([x, y], i) => `<li><p><b>${esc(x.replace(/^./, c => c.toUpperCase()))}</b><small class="neu">${esc(y)}</small></p><button class="b" data-a="pedido" data-i="${m}-${PEDE[m][1].findIndex(z => z[0] === x)}" aria-label="Copiar: ${esc(x)}">Copiar</button></li>`).join('')}</ul>${m === 1 ? '<p class="meta">Também leio foto do salão, do buffet ou de um relatório. Escreva a pergunta na legenda.</p>' : ''}${tg ? '<button class="b" data-a="chat">Voltar ao chat</button>' : ''}</div></section>`;
+}
+
 // ---------- telas ----------
 // Só o que os números mostram, sem IA. O texto da equipe não leva resultado financeiro.
 function resumo() {
@@ -174,6 +217,7 @@ function hoje() {
   const n = D.sig.length, l = abertas ? D.sig : D.sig.slice(0, 3), ns = linha('per', 'Receita Líquida'), m = pesa('per', 'EBITDAR'), c = M('clientes'), r = leitura(), F = D.ref || {}, bf = briefing(), rs = resumo(), h = new Date().getHours();
   const cmp = [ns && ok(F.ns) && ['Receita líquida vs. orçamento', sg(vs(ns[1], ns[2])), sg(F.ns)], D.traffic && ok(F.traf) && ['Clientes vs. orçamento', sg(vs(D.traffic[1], D.traffic[2])), sg(F.traf)], m && F.mg && ['Margem EBITDAR', pct(m[1]), pct(+F.mg.at(-1)[1])], ok(r.a) && ok(F.nota) && ['Nota média, 4 semanas', br(r.a, 2), br(F.nota, 2)], D.ret && ok(F.ret) && ['Permanência da equipe', pct(D.ret[0]), pct(F.ret)]].filter(Boolean);
   return `<section class="ab0"><p class="oi">${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${esc(EU.nome)}</p><h2>${destaca(rs[0])}</h2>${rs.length > 1 ? `<div class="res">${rs.slice(1).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}</section>
+  ${parceiro()}
   ${D.tarefas?.length ? secao('Suas tarefas', '', `<div class="card">${D.tarefas.map(t => `<div class="reg"><p><span>${esc(t.x)}</span></p><small class="neu">${esc(t.quando)}</small>${t.sim ? '<span class="sim">Exemplo simulado</span>' : ''}</div>`).join('')}</div>`) : ''}
   ${bf.length ? secao('Para o briefing da equipe', '', `<div class="card brf"><div id="brf">${bf.map(x => `<p>${esc(x)}</p>`).join('')}</div><button class="b" data-a="copia" id="bcopia">Copiar resumo</button></div>`) : ''}
   ${secao('Pontos de atenção', n ? '' : 'Tudo dentro do esperado nesta leitura.', n ? `<div class="card"><ol>${l.map(ponto1).join('')}</ol>${n > 3 ? `<button class="lnk" data-a="mais">${abertas ? 'Mostrar só os 3 primeiros' : `Ver ${n === 4 ? 'mais 1' : `outros ${n - 3}`}`}</button>` : ''}</div>` : '')}
@@ -226,18 +270,20 @@ function mostra(topo) {
 }
 function acesso() {
   const v = new Date(EU.vence);
-  $('folha').innerHTML = `<div class="fl"><h2>${esc(EU.nome)}</h2><p class="lead">Você vê só os números de ${esc(D.loja)}.</p><p>${tg ? 'Este acesso vem do Telegram.' : guardou ? `Este celular fica conectado até ${v.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}. Não precisa de código até lá.` : 'Esta janela é anônima. O acesso termina quando você fechar.'}</p><p class="meta">Celular emprestado? Saia antes de devolver.</p><button class="b go" data-a="sair">Sair deste celular</button><button class="b" data-a="fecha">Fechar</button></div>`;
+  $('folha').innerHTML = `<div class="fl"><h2>${esc(EU.nome)}</h2><p class="lead">Você vê só os números de ${esc(D.loja)}.</p><p>${tg ? 'Este acesso vem do Telegram.' : guardou ? `Este celular fica conectado até ${v.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}. Não precisa de código até lá.` : 'Esta janela é anônima. O acesso termina quando você fechar.'}</p><button class="b" data-a="rever">Ver a abertura</button><button class="b" data-a="retour">Fazer o tour</button><p class="meta">Celular emprestado? Saia antes de devolver.</p><button class="b go" data-a="sair">Sair deste celular</button><button class="b" data-a="fecha">Fechar</button></div>`;
   $('folha').showModal();
 }
 const A = {
   copia: async () => { const t = [...$('brf').children].map(p => p.textContent).join('\n'); try { await navigator.clipboard.writeText(t); $('bcopia').textContent = 'Copiado' } catch { const r = document.createRange(); r.selectNodeContents($('brf')); getSelection().removeAllRanges(); getSelection().addRange(r); $('bcopia').textContent = 'Selecionei o texto, agora copie' } setTimeout(() => { if ($('bcopia')) $('bcopia').textContent = 'Copiar resumo' }, 4000) },
-  tela: i => { tela = i; mostra(1) }, mais: () => { abertas = !abertas; mostra() }, aba: i => { aba = i; const y = scrollY; mostra(); scrollTo(0, y) },
+  tela: i => { tela = i; mostra(1) }, momento: i => { momento = +i; const y = scrollY; mostra(); scrollTo(0, y); document.querySelector(`[data-a="momento"][data-i="${i}"]`)?.focus({ preventScroll: true }) },
+  pedido: async (i, b) => { const [m, n] = i.split('-').map(Number); try { await navigator.clipboard.writeText(PEDE[m][1][n][0]); b.textContent = 'Copiado' } catch { getSelection().selectAllChildren(b.closest('li').querySelector('b')); b.textContent = 'Copie o texto' } setTimeout(() => { if (b.isConnected) b.textContent = 'Copiar' }, 2500) },
+  chat: () => avisaTg('web_app_close'), rever: () => { $('folha').close(); abertura() }, retour: () => { $('folha').close(); tour() }, mais: () => { abertas = !abertas; mostra() }, aba: i => { aba = i; const y = scrollY; mostra(); scrollTo(0, y) },
   eu: acesso, fecha: () => $('folha').close(), recarrega: () => { T.abrindo(); linkNovo ? abrir(false) : carregar() },
   abrir: () => { T.abrindo(); abrir(true) },
   sair: async () => { $('folha').close(); await pede('sai'); try { sessionStorage.removeItem('tg') } catch { } T.fim() },
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'); if (b) return A[b.dataset.a](b.dataset.i);
+  const b = e.target.closest('[data-a]'); if (b) return A[b.dataset.a](b.dataset.i, b);
   const p = e.target.closest('[data-p]'); if (p) ponto(p);
 });
 function ponto(p) { const s = p.closest('svg'), i = +p.dataset.p; lido[s.dataset.g] = i; $('ler-' + s.dataset.g).innerHTML = LER[s.dataset.g](i); const l = s.querySelector('.sel'), x = +p.getAttribute('x') + p.getAttribute('width') / 2; l.setAttribute('x1', x); l.setAttribute('x2', x) }
