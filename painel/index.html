@@ -8,20 +8,22 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1c1714">
 <title>Painel de gestão</title>
+<link rel="icon" href="marca-aba.svg" type="image/svg+xml">
 <!-- Nenhum dado fica neste arquivo. Os números vêm do servidor, só depois da entrada, e o servidor confere a permissão em cada pedido. -->
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=4">
+<link rel="stylesheet" href="painel.css?v=5">
 <script defer src="vendor/supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
-<script defer src="config.js?v=4"></script>
-<script defer src="formato.js?v=4"></script>
-<script defer src="painel.js?v=4"></script>
+<script defer src="config.js?v=5"></script>
+<script defer src="formato.js?v=5"></script>
+<script defer src="painel.js?v=5"></script>
 </head>
 <body>
 <div class="gate" id="gate"><div class="gcard">
+<div class="gm" translate="no"><img src="marca.svg" alt="Fogo Brain" width="218" height="56"></div>
 <h1>Painel de gestão</h1>
 <div id="g-wait"><p class="lead">Abrindo…</p></div>
 <form id="g-email" class="form" hidden novalidate>
-<p class="lead">Área privada. Só os e-mails liberados entram.</p>
+<p class="lead">Acesso só para pessoas autorizadas. Cada entrada pede dois códigos e fica registrada.</p>
 <label for="email">E-mail do trabalho<input id="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></label>
 <button class="b go" id="send">Enviar código</button></form>
 <form id="g-code" class="form" hidden novalidate>
@@ -30,6 +32,20 @@
 <button class="b go" id="enter">Entrar</button>
 <div class="acts"><button class="lnk" type="button" id="again">Pedir outro código</button><button class="lnk" type="button" id="other">Trocar o e-mail</button></div>
 <p class="meta">Não chegou? Veja o lixo eletrônico. O código vale por pouco tempo e nunca é pedido por mensagem ou telefone.</p></form>
+<form id="g-app" class="form" hidden novalidate>
+<p>Abra o aplicativo autenticador no seu celular e digite o código de 6 números do Painel de gestão.</p>
+<label for="acode">Código do aplicativo<input id="acode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+<button class="b go" id="aenter">Entrar</button>
+<div class="acts"><button class="lnk" type="button" id="lost">Perdi ou troquei o celular</button><button class="lnk" type="button" data-sai>Sair</button></div>
+<p class="meta" id="lost-t" hidden>Fale com a MUBB por ligação. Depois de confirmar que é você, a MUBB apaga o aplicativo antigo e libera um novo cadastro. O código do e-mail sozinho não abre o painel.</p></form>
+<form id="g-cad" class="form" hidden novalidate>
+<p>Primeira vez: ligue o painel ao aplicativo autenticador do seu celular. Pode ser o Google Authenticator, o Microsoft Authenticator ou o app Senhas do iPhone.</p>
+<ol class="gp"><li>No aplicativo, toque em adicionar conta e aponte a câmera para esta imagem.<img id="qr" alt="Imagem para ler com o aplicativo autenticador" width="176" height="176">
+<details><summary>Estou com o painel aberto no próprio celular</summary><p><a class="lnk" id="qr-a" rel="noreferrer">Abrir no aplicativo</a>. Se não abrir, copie esta chave no aplicativo:</p><code id="qr-k"></code></details></li>
+<li><label for="ccode">Digite o código de 6 números que aparece nele<input id="ccode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label></li></ol>
+<button class="b go" id="center">Concluir o cadastro</button>
+<p class="meta">Não mostre esta imagem nem a chave a ninguém. A MUBB nunca pede códigos.</p></form>
+<div id="g-esp" hidden><p>Falta cadastrar o seu aplicativo autenticador, e o cadastro ainda não foi liberado. Fale com a MUBB por ligação.</p><div class="acts"><button class="b" type="button" data-sai>Sair</button></div></div>
 <div id="g-no" hidden><p>Este e-mail não tem acesso ao painel. Fale com quem administra o painel.</p><div class="acts"><button class="b" type="button" id="leave">Sair</button></div></div>
 <p class="msg" id="g-msg" role="status"></p>
 </div></div>

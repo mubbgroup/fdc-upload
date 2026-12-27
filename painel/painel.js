@@ -41,7 +41,9 @@ const pesoTraffic = s => vs(s.p[3], s.p[4]) / vs(s.p[0], s.p[1]);
 // ---------- pedidos ao servidor ----------
 const ERR = { texto_invalido: 'Escreva o que a loja deve fazer, em até 280 letras.', prazo_invalido: 'Escolha um prazo de hoje em diante.', loja_invalida: 'Escolha a loja.', nome_invalido: 'Escreva o nome.', fone_invalido: 'O celular precisa de DDD e 9 dígitos, começando por 9.', fone_repetido: 'Esse número já está na lista.', ultimo_manager: 'Este é o último Manager com acesso ao Brain, então não dá para suspender.', muitas_mudancas: 'Foram muitas mudanças seguidas. Espere alguns minutos.', ia_desligada: 'As respostas ainda estão desligadas.', ia_limite_pessoa: 'Você chegou ao limite de perguntas das últimas 24 horas.', ia_limite_total: 'O painel chegou ao limite de perguntas das últimas 24 horas.' };
 async function negado(code, msg) {
+  if (msg === 'cadastro_fechado') { show('g-esp'); await fechar(); throw new Error('fim') }
   if (code === 'PT403') { show('g-no'); await fechar(); throw new Error('fim') }
+  if (msg === 'falta_segundo') { await fechar(true); await segundo(); throw new Error('fim') }
   if (code === 'PT401' || code === 'PGRST301' || code === 'PGRST303' || code === '42501') { await sair(msg === 'sessao_vencida' ? 'Sua sessão venceu. Entre de novo.' : 'Entre de novo para continuar.'); throw new Error('fim') }
   throw new Error(ERR[msg] || 'Não deu certo agora. Tente de novo em instantes.');
 }
@@ -64,15 +66,16 @@ async function gravar(fn, args, msg, errId) {
 }
 
 // ---------- entrada e saída ----------
-const PARTS = ['g-wait', 'g-email', 'g-code', 'g-no'];
+const PARTS = ['g-wait', 'g-email', 'g-code', 'g-app', 'g-cad', 'g-esp', 'g-no'];
 function show(id) { $('app').hidden = true; $('gate').hidden = false; PARTS.forEach(p => { $(p).hidden = p !== id }) }
 const gmsg = (t, bad) => { $('g-msg').textContent = t || ''; $('g-msg').className = 'msg' + (bad ? ' err' : '') };
-async function fechar() {
+async function fechar(fica) {
   D = V = BR = null; ST = []; byId = {}; IX = {}; TB = {}; CH = {}; S = vazio(); uid = ''; desenhaFolha(); clearTimeout(timer);
   for (const i of ['main', 'nav', 'filtros', 'ia', 'pop', 'tip', 'toast', 'who', 'ini', 'brand', 'bt-ia', 'extras']) $(i).textContent = '';
   for (const i of ['ia', 'pop', 'tip', 'toast', 'veu']) $(i).hidden = true;
   document.body.className = '';
-  document.title = 'Painel de gestão'; $('code').value = '';
+  document.title = 'Painel de gestão'; $('code').value = $('acode').value = $('ccode').value = ''; limpaQr();
+  if (fica) return; // falta só o segundo código: a tela esvazia e a sessão continua
   try { await sb.auth.signOut({ scope: 'local' }) } catch { }
   try { sessionStorage.removeItem('painel-sessao') } catch { }
 }
@@ -81,7 +84,11 @@ async function abrir() {
   show('g-wait'); gmsg('');
   const { data } = await sb.auth.getSession();
   if (!data.session) return show('g-email');
-  uid = data.session.user.id;
+  await segundo();
+}
+async function entra() {
+  const { data } = await sb.auth.getSession(); if (!data.session) return show('g-email');
+  uid = data.session.user.id; gmsg('');
   $('gate').hidden = true; $('app').hidden = false; $('filtros').textContent = ''; $('main').innerHTML = esqueleto();
   try { await carregar() } catch (e) { if (e.message !== 'fim') falhou(e.message); return }
   lastUse = Date.now(); warned = false;
@@ -89,6 +96,43 @@ async function abrir() {
   $('bt-ia').innerHTML = `<span>${esc(D.marca)} IA</span>${ico('ia')}`; $('bt-menu').innerHTML = ico('menu');
   route(); extras();
 }
+// Segundo código. Quem decide é o servidor, em cada pedido: esta tela só pergunta qual é o próximo passo.
+let fator = '', erra = 0;
+function limpaQr() { fator = ''; $('qr').removeAttribute('src'); $('qr-a').removeAttribute('href'); $('qr-k').textContent = '' }
+async function segundo() {
+  show('g-wait'); gmsg(''); let r;
+  try { r = await rpc('painel_passo') } catch (e) { if (e.message !== 'fim') { show('g-email'); gmsg(e.message, 1) } return }
+  erra = 0;
+  if (r.p === 'ok') return entra();
+  if (r.p === 'codigo') { limpaQr(); fator = r.f; $('lost-t').hidden = true; show('g-app'); $('acode').focus(); return }
+  if (r.p === 'cadastrar') return cadastra();
+  if (r.p === 'aprovar') return aprova();
+  show('g-esp');
+}
+async function aprova() { try { await rpc('painel_aparelho') } catch (e) { if (e.message !== 'fim') { show('g-email'); gmsg('O cadastro não terminou. Entre de novo para continuar de onde parou.', 1) } return } limpaQr(); await segundo() }
+async function cadastra() {
+  // Um cadastro começado e não terminado fica para trás: sai antes de começar outro.
+  const l = await sb.auth.mfa.listFactors(); for (const f of l.data?.all || []) if (f.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: f.id });
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: 'Painel de gestão', friendlyName: 'painel' });
+  if (error) { show('g-email'); return gmsg('O cadastro do aplicativo não abriu agora. Entre de novo em alguns minutos ou fale com a MUBB.', 1) }
+  fator = data.id; $('qr').src = data.totp.qr_code; $('qr-k').textContent = data.totp.secret.replace(/(.{4})(?=.)/g, '$1 ');
+  if (/^otpauth:\/\/totp\//.test(data.totp.uri)) $('qr-a').href = data.totp.uri;
+  show('g-cad');
+}
+const confere = (campo, botao, depois) => async e => {
+  e.preventDefault(); const code = $(campo).value.replace(/\D/g, '');
+  if (code.length !== 6) return gmsg('Digite os 6 números do aplicativo.', 1);
+  if (erra >= 5) return sair('Muitas tentativas. Entre de novo.');
+  $(botao).disabled = true; gmsg('Conferindo…');
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: fator, code });
+  $(botao).disabled = false; $(campo).value = '';
+  if (error) { erra++; return gmsg(error.status === 429 ? 'Muitas tentativas. Espere alguns minutos.' : !error.status || error.status >= 500 ? 'Não deu certo agora. Tente de novo em instantes.' : 'Código errado ou vencido. Espere o próximo aparecer no aplicativo.', 1) }
+  await depois();
+};
+$('g-app').addEventListener('submit', confere('acode', 'aenter', segundo));
+$('g-cad').addEventListener('submit', confere('ccode', 'center', aprova));
+$('lost').onclick = () => { $('lost-t').hidden = !$('lost-t').hidden };
+document.querySelectorAll('[data-sai]').forEach(b => b.onclick = () => sair(''));
 let mail = '', wait = 0, errs = 0;
 async function pedir(e) {
   if (Date.now() < wait) return gmsg(`Espere ${Math.ceil((wait - Date.now()) / 1000)} segundos para pedir outro código.`, 1);

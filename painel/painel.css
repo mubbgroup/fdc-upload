@@ -35,6 +35,8 @@ button,input,select,textarea{font:inherit;color:inherit;font-variant-numeric:inh
 /* Entrada */
 .gate{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg-header)}
 .gcard{background:var(--bg-surface);border-top:3px solid var(--fogo-brass);border-radius:var(--radius-md);padding:28px;width:min(420px,100%);display:grid;gap:16px;font-size:15px}.gcard .form{display:grid;gap:14px}.msg:empty{display:none}
+.gm{font-size:13px;letter-spacing:.02em;color:var(--text-secondary)}.gm:empty{display:none}.gm img{display:block;height:56px;width:auto;max-width:100%;object-fit:contain;object-position:left center}.gcard input{font-size:16px}.gcard .acts{gap:8px 18px}
+.gp{margin:0;padding-left:20px;display:grid;gap:14px}.gp label{font-weight:400}.gp img{display:block;margin:12px 0;border:8px solid #fff;outline:1px solid var(--border-strong);background:#fff;box-sizing:content-box}.gp summary{cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--fogo-brass)}.gp code{display:block;margin-top:6px;overflow-wrap:anywhere;font-size:14px;user-select:all}
 
 /* Casca */
 #app{display:grid;grid-template:var(--header-h) 1fr/var(--sidebar-w) minmax(0,1fr);min-height:100vh}
