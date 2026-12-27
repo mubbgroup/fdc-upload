@@ -50,7 +50,7 @@ const T = {
   rede: () => porta('<p class="lead">Não consegui falar com o servidor agora.</p><button class="b go" data-a="recarrega">Tentar de novo</button>'),
   envio: () => porta('<p><b>O código não saiu.</b></p><p class="lead">Volte ao chat e peça outro link.</p>'),
   abrir: () => porta('<p class="lead">Se você pediu este link no chat, toque para continuar. Ele só abre uma vez.</p><button class="b go" data-a="abrir">Abrir meu painel</button>'),
-  codigo: (c, msg) => { porta(`<form id="fcod" class="fl" novalidate><p>Mandei um código para você no <b>${chatDe(c)}</b>.</p><label for="cod">Código de 6 números<input id="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" enterkeyhint="go"></label><p class="err" id="ecod" role="alert">${esc(msg || '')}</p><button class="b go">Entrar</button><p class="meta">Só na primeira vez neste celular. Nunca passe o código para ninguém.</p></form>`); canal = c; $('cod').focus() },
+  codigo: (c, msg) => { porta(`<form id="fcod" class="fl" novalidate><p>Mandei um código para você no <b>${chatDe(c)}</b>.</p><label for="cod">Código de 6 números<input id="cod" class="cp cod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" enterkeyhint="go"></label><p class="err" id="ecod" role="alert">${esc(msg || '')}</p><button class="b go">Entrar</button><p class="meta">Só na primeira vez neste celular. Nunca passe o código para ninguém.</p></form>`); canal = c; $('cod').focus() },
 };
 let linkNovo = '', canal = '', ocupado = false;
 async function carregar() {
@@ -80,6 +80,8 @@ async function entrar() {
   r.e === 'link' ? T.link() : T.codigo(canal, 'Não consegui conferir agora. Tente de novo.');
 }
 const avisaTg = (n, d = {}) => { try { window.TelegramWebviewProxy?.postEvent(n, JSON.stringify(d)); window.external?.notify?.(JSON.stringify({ eventType: n, eventData: d })) } catch { } };
+const corTopo = () => document.documentElement.dataset.theme === 'dark' ? '#161311' : '#ffffff';
+document.addEventListener('tema', () => { if (tg) avisaTg('web_app_set_header_color', { color: corTopo() }) });
 async function inicio() {
   const h = location.hash; linkNovo = (h.match(/^#k=([\w-]{43})$/) || [])[1] || '';
   try { tg = new URLSearchParams(h.slice(1)).get('tgWebAppData') || sessionStorage.getItem('tg') || '' } catch { }
@@ -88,7 +90,7 @@ async function inicio() {
   if (linkNovo) { tg = ''; return abrir(false) }
   if (!tg) return carregar();
   try { sessionStorage.setItem('tg', tg) } catch { }
-  for (const [n, d] of [['web_app_ready'], ['web_app_expand'], ['web_app_set_header_color', { color: '#1c1714' }], ['web_app_setup_swipe_behavior', { allow_vertical_swipe: false }]]) avisaTg(n, d);
+  for (const [n, d] of [['web_app_ready'], ['web_app_expand'], ['web_app_set_header_color', { color: corTopo() }], ['web_app_setup_swipe_behavior', { allow_vertical_swipe: false }]]) avisaTg(n, d);
   const r = await pede('telegram');
   if (r.r === 'entrou' || r.e === 'velho') return carregar();
   if (r.e === 'rede' || r.e === 'falha') return T.rede();
@@ -109,7 +111,7 @@ const vs = (a, b) => ok(a) && ok(b) && b !== 0 ? 100 * (Math.abs(a) / Math.abs(b
 const dt = s => { const [y, m, d] = s.split('-'); return `${d}/${m}` };
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 // Variação: seta para onde foi, cor se isso é bom ou ruim, e sempre a base
-const dl = (d, k, base, u = '%') => { if (!ok(d)) return ''; const z = !/[1-9]/.test(br(d, 1)); return `<small class="${z ? 'neu' : tom(k, d)}">${z ? 'igual' : (d > 0 ? '▲ ' : '▼ ') + sg(d, 1, u)} ${base}</small>` };
+const dl = (d, k, base, u = '%') => { if (!ok(d)) return ''; const z = !/[1-9]/.test(br(d, 1)); return `<small class="${z ? 'neu' : tom(k, d)}">${z ? 'igual' : (d > 0 ? '<i>▲</i>' : '<i>▼</i>') + sg(d, 1, u)} ${base}</small>` };
 const tile = (n, v, ...d) => `<div class="tile"><span>${n}</span><b>${v}</b>${d.join('')}</div>`;
 // Termo da operação primeiro, sigla da empresa entre parênteses
 const NOME = { 'Receita Líquida': 'Receita líquida (Net Sales)', 'Custos das Mercadorias Vendidas': 'Custo da mercadoria (COGS)', 'Funcionários': 'Custo de equipe (Labor)', 'Seguro Saude': 'Seguro saúde', 'Bebidas Não Alcóolicas': 'Bebidas não alcoólicas', 'Utilities': 'Contas de consumo (Utilities)', 'Occupancy': 'Ocupação (Occupancy)', 'Opex': 'Operação (Opex)', 'Restaurant EBITDA': 'EBITDA da loja', 'EBITDAR': 'EBITDAR' };
@@ -166,13 +168,15 @@ function briefing() {
   return f;
 }
 const ponto1 = s => `<li class="pri"><div><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p><div class="faz"><p class="meta">${s[0] === 'Experiência' ? 'Hipótese, não é resultado medido' : 'Sugestão: avalie com sua equipe'}</p><p>${esc(s[3])}</p></div><p class="meta">${esc(s[4])}</p></div></li>`;
+// Na frase de abertura, só o desvio ganha cor
+const destaca = s => esc(s).replace(/\d[\d.,]*% (abaixo|acima)/, (m, l) => `<span class="${l === 'abaixo' ? 'neg' : 'pos'}">${m}</span>`);
 function hoje() {
-  const n = D.sig.length, l = abertas ? D.sig : D.sig.slice(0, 3), ns = linha('per', 'Receita Líquida'), m = pesa('per', 'EBITDAR'), c = M('clientes'), r = leitura(), F = D.ref || {}, bf = briefing(), h = new Date().getHours();
+  const n = D.sig.length, l = abertas ? D.sig : D.sig.slice(0, 3), ns = linha('per', 'Receita Líquida'), m = pesa('per', 'EBITDAR'), c = M('clientes'), r = leitura(), F = D.ref || {}, bf = briefing(), rs = resumo(), h = new Date().getHours();
   const cmp = [ns && ok(F.ns) && ['Receita líquida vs. orçamento', sg(vs(ns[1], ns[2])), sg(F.ns)], D.traffic && ok(F.traf) && ['Clientes vs. orçamento', sg(vs(D.traffic[1], D.traffic[2])), sg(F.traf)], m && F.mg && ['Margem EBITDAR', pct(m[1]), pct(+F.mg.at(-1)[1])], ok(r.a) && ok(F.nota) && ['Nota média, 4 semanas', br(r.a, 2), br(F.nota, 2)], D.ret && ok(F.ret) && ['Permanência da equipe', pct(D.ret[0]), pct(F.ret)]].filter(Boolean);
-  return `${secao(`${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${esc(EU.nome)}`, '', `<div class="res">${resumo().map(x => `<p>${esc(x)}</p>`).join('')}</div>`)}
+  return `<section class="ab0"><p class="oi">${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${esc(EU.nome)}</p><h2>${destaca(rs[0])}</h2>${rs.length > 1 ? `<div class="res">${rs.slice(1).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}</section>
   ${D.tarefas?.length ? secao('Suas tarefas', '', `<div class="card">${D.tarefas.map(t => `<div class="reg"><p><span>${esc(t.x)}</span></p><small class="neu">${esc(t.quando)}</small>${t.sim ? '<span class="sim">Exemplo simulado</span>' : ''}</div>`).join('')}</div>`) : ''}
   ${bf.length ? secao('Para o briefing da equipe', '', `<div class="card brf"><div id="brf">${bf.map(x => `<p>${esc(x)}</p>`).join('')}</div><button class="b" data-a="copia" id="bcopia">Copiar resumo</button></div>`) : ''}
-  ${secao('Pontos de atenção', n ? '' : 'Tudo dentro do esperado nesta leitura.', n ? `<div class="card"><ol>${l.map(ponto1).join('')}</ol>${n > 3 ? `<button class="lk" data-a="mais">${abertas ? 'Mostrar só os 3 primeiros' : `Ver ${n === 4 ? 'mais 1' : `outros ${n - 3}`}`}</button>` : ''}</div>` : '')}
+  ${secao('Pontos de atenção', n ? '' : 'Tudo dentro do esperado nesta leitura.', n ? `<div class="card"><ol>${l.map(ponto1).join('')}</ol>${n > 3 ? `<button class="lnk" data-a="mais">${abertas ? 'Mostrar só os 3 primeiros' : `Ver ${n === 4 ? 'mais 1' : `outros ${n - 3}`}`}</button>` : ''}</div>` : '')}
   ${secao('Minha loja em números', '', `<div class="tiles">${ns ? tile(`Receita líquida, ${esc(D.per)}`, mi(ns[1]), dl(vs(ns[1], ns[2]), 'receita', ORC), dl(vs(ns[1], ns[0]), 'receita', A25)) : ''}${c ? tile(`Clientes, até ${dt(D.bolt.ate)}`, br(c[1]), dl(vs(c[1], c[2]), 'traffic', ORC), dl(vs(c[1], c[0]), 'traffic', A25)) : ''}${m ? tile(`Margem EBITDAR, ${esc(D.per)}`, pct(m[1]), dl(m[1] - m[2], 'resultado', ORC, ' p.p.'), dl(m[1] - m[0], 'resultado', A25, ' p.p.')) : ''}${ok(r.a) ? tile('Nota média, 4 semanas', nota(r.a), `<small class="${r.t === 'melhorou' ? 'pos' : r.t === 'caiu' ? 'neg' : 'neu'}">${r.t ? `${r.t}, era ${br(r.b, 2)}` : ''}</small>`) : ''}</div>`)}
   ${cmp.length ? secao('Minha loja e a média', 'As lojas comparáveis juntas, só como referência', `<div class="card cmp">${tabela(['', 'Minha loja', 'Média'], cmp)}</div>`) : ''}`;
 }
@@ -199,7 +203,7 @@ function loja() {
 function reservas() {
   const at = Object.fromEntries(D.res.m), r = MES.map((_, i) => at[`2026-${String(i + 1).padStart(2, '0')}`] ?? null), a = MES.map((_, i) => at[`2025-${String(i + 1).padStart(2, '0')}`] ?? null), real = r.map((v, i) => i === 11 ? null : v), z = D.res.dez;
   const ler = i => `<b>${ok(r[i]) ? br(r[i]) : 'Sem dado'}${i === 11 && ok(r[i]) ? ' previstas' : ''} em ${MES[i]}/2026</b><small class="neu">${ok(a[i]) ? `${br(a[i])} em ${MES[i]}/2025, ${sg(vs(r[i], a[i]))}` : 'sem 2025 para comparar'}</small>`;
-  let h = secao('Reservas', 'Tagme, reservas atendidas da minha loja', `<div class="card">${z && ok(z[1]) ? `<div class="reg"><p><span>Dezembro, até ${dt(z[2])}</span><b>${br(z[1])}</b></p><p><small class="${tom('reservas', z[1] - z[0])}">${z[1] < z[0] ? '▼' : '▲'} ${sg(vs(z[1], z[0]))} vs. 2025</small><small class="neu">${br(z[0])} nos mesmos dias</small></p></div>` : ''}${graf('res', MES, [{ v: a, c: 'l25' }, { v: real, v2: r, c: 'l26', fc: ok(r[11]) && ok(r[10]) ? 11 : 0 }], v => br(v), ler)}<p class="leg"><span><i class="l"></i>2026</span><span><i class="l a"></i>2025</span><span><i class="f"></i>Previsão, não realizado</span></p>${emTabela(tabela(['Mês', '2025', '2026', 'Diferença'], MES.map((m, i) => [m, ok(a[i]) ? br(a[i]) : '—', ok(r[i]) ? br(r[i]) + (i === 11 ? '*' : '') : '—', ok(a[i]) && ok(r[i]) ? sg(vs(r[i], a[i])) : '—'])) + '<p class="meta">* Previsão. Os pacotes de fim de ano ficam fora.</p>')}</div>`);
+  let h = secao('Reservas', 'Tagme, reservas atendidas da minha loja', `<div class="card">${z && ok(z[1]) ? `<div class="reg"><p><span>Dezembro, até ${dt(z[2])}</span><b>${br(z[1])}</b></p><p><small class="${tom('reservas', z[1] - z[0])}">${z[1] < z[0] ? '<i>▼</i>' : '<i>▲</i>'}${sg(vs(z[1], z[0]))} vs. 2025</small><small class="neu">${br(z[0])} nos mesmos dias</small></p></div>` : ''}${graf('res', MES, [{ v: a, c: 'l25' }, { v: real, v2: r, c: 'l26', fc: ok(r[11]) && ok(r[10]) ? 11 : 0 }], v => br(v), ler)}<p class="leg"><span><i class="l"></i>2026</span><span><i class="l a"></i>2025</span><span><i class="f"></i>Previsão, não realizado</span></p>${emTabela(tabela(['Mês', '2025', '2026', 'Diferença'], MES.map((m, i) => [m, ok(a[i]) ? br(a[i]) : '—', ok(r[i]) ? br(r[i]) + (i === 11 ? '*' : '') : '—', ok(a[i]) && ok(r[i]) ? sg(vs(r[i], a[i])) : '—'])) + '<p class="meta">* Previsão. Os pacotes de fim de ano ficam fora.</p>')}</div>`);
   const f = D.ifd.at(-1), X = D.ifx || {};
   if (f) h += secao('iFood', `Semana de ${dt(f[0])} a ${dt(f[1])}, a última completa que recebi`, `<div class="tiles">${tile('Pedidos', br(f[2]))}${tile('Atraso acima de 5 min', pct(f[4]))}${tile('Nota média', f[7] ? nota(f[8]) : 'Sem dado', `<small class="neu">${f[7] ? `${br(f[7])} avaliações` : 'ninguém avaliou na semana'}</small>`)}${tile('Cancelamentos', br(f[3]))}</div><div class="card">${X.dia?.length ? `<div class="reg"><h3>Quando mais cancelam</h3><p>${esc(X.dia[0][0])}${X.hora?.length ? `, e das ${esc(X.hora[0][0].replace(/(\d\d):00-(\d\d):00/, '$1h às $2h'))}` : ''}</p><small class="neu">soma das últimas ${D.ifd.length} semanas</small></div>` : ''}${X.mot?.length ? `<details><summary class="vt">Ver os motivos</summary><ul class="lis">${X.mot.map(m => `<li>${esc(m)}</li>`).join('')}</ul></details>` : ''}${emTabela(tabela(['Semana', 'Pedidos', 'Atraso', 'Nota'], D.ifd.map(x => [`${dt(x[0])} a ${dt(x[1])}`, br(x[2]), pct(x[4]), x[7] ? br(x[8], 1) : '—'])))}</div>`);
   else h += secao('iFood', `Sem dado de iFood para esta loja.${X.lojas ? ` Essa fonte cobre ${X.lojas} das 9 lojas.` : ''}`, '');
