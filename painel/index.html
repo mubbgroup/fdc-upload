@@ -12,16 +12,16 @@
 <link rel="apple-touch-icon" href="icone-celular-180.png">
 <!-- Nenhum dado fica neste arquivo. Os números vêm do servidor, só depois da entrada, e o servidor confere a permissão em cada pedido. -->
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="painel.css?v=13">
+<link rel="stylesheet" href="painel.css?v=14">
 <link rel="stylesheet" href="../abertura.css?v=1">
 <script src="../https.js"></script>
 <script defer src="vendor/supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
-<script defer src="../codigo.js?v=2"></script>
+<script defer src="../codigo.js?v=3"></script>
 <script defer src="config.js?v=10"></script>
 <script defer src="formato.js?v=10"></script>
 <script defer src="../filme.js?v=1"></script>
 <script defer src="../abertura.js?v=1"></script>
-<script defer src="painel.js?v=13"></script>
+<script defer src="painel.js?v=14"></script>
 </head>
 <body>
 <div class="gate" id="gate"><div class="gcard">
@@ -35,18 +35,20 @@
 <button class="b go" id="send">Enviar código</button></form>
 <form id="g-code" class="form" hidden novalidate>
 <p class="ps0"><i class="on"></i><i></i>Passo 1 de 2, e-mail</p>
-<p>Se <b id="to"></b> estiver liberado, um código chega nesse e-mail em instantes.</p>
-<label for="code">Código<input id="code" type="text" inputmode="numeric" autocomplete="off" data-cod="10" required></label>
+<label for="code">Código do e-mail<input id="code" type="text" inputmode="numeric" autocomplete="off" data-cod="10" required></label>
 <button class="b" type="button" data-colar="code">Colar código</button>
+<p class="avc meta" data-aviso data-dica="No iPhone, aparece um balão com a palavra Colar. Toque nele." role="status">No iPhone, aparece um balão com a palavra Colar. Toque nele.</p>
 <button class="b go" id="enter">Entrar</button>
+<p>Se <b id="to"></b> estiver liberado, um código chega nesse e-mail em instantes.</p>
 <div class="acts"><button class="lnk" type="button" id="again">Pedir outro código</button><button class="lnk" type="button" id="other">Trocar o e-mail</button></div>
 <p class="meta">Não chegou? Veja o lixo eletrônico. O código vale por pouco tempo e nunca é pedido por mensagem ou telefone.</p></form>
 <form id="g-app" class="form" hidden novalidate>
 <p class="ps0"><i class="on"></i><i class="on"></i>Passo 2 de 2, aplicativo</p>
-<p>Abra o aplicativo autenticador no seu celular e digite o código de 6 números do Painel de gestão.</p>
 <label for="acode">Código do aplicativo<input id="acode" type="text" inputmode="numeric" autocomplete="off" data-cod="6" required></label>
-<p class="meta so-toque">Copiou no aplicativo? Volte aqui, toque no campo, segure e escolha Colar.</p>
+<button class="b" type="button" data-colar="acode">Colar código</button>
+<p class="avc meta" data-aviso data-dica="No iPhone, aparece um balão com a palavra Colar. Toque nele." role="status">No iPhone, aparece um balão com a palavra Colar. Toque nele.</p>
 <button class="b go" id="aenter">Entrar</button>
+<p>Abra o aplicativo autenticador no seu celular e copie ou digite o código de 6 números do Painel de gestão.</p>
 <div class="acts"><button class="lnk" type="button" id="lost">Perdi ou troquei o celular</button><button class="lnk" type="button" data-sai>Sair</button></div>
 <p class="meta" id="lost-t" hidden>Fale com a MUBB por ligação. Depois de confirmar que é você, a MUBB apaga o aplicativo antigo e libera um novo cadastro. O código do e-mail sozinho não abre o painel.</p></form>
 <form id="g-cad" class="form" hidden novalidate>
@@ -55,7 +57,7 @@
 <ol class="gp"><li><div id="q-cam">No aplicativo, toque em adicionar conta e aponte a câmera para esta imagem.<img id="qr" alt="Imagem para ler com o aplicativo autenticador" width="176" height="176"></div>
 <details id="q-cel"><summary id="q-s">Estou com o painel aberto no próprio celular</summary><p>Toque para guardar o acesso no aplicativo de códigos deste celular.</p><a class="b go" id="qr-a" rel="noreferrer">Abrir no aplicativo</a><p>Não abriu? Copie esta chave e cole no aplicativo, em adicionar conta.</p><code id="qr-k"></code><button type="button" class="b" id="qr-c">Copiar a chave</button></details>
 <details id="q-o" hidden><summary>Usar o aplicativo de outro aparelho</summary><p>Aponte a câmera do outro aparelho para esta imagem.</p><div id="q-out"></div></details></li>
-<li><label for="ccode">Digite o código de 6 números que aparece nele<input id="ccode" type="text" inputmode="numeric" autocomplete="off" data-cod="6" required></label><p class="meta so-toque">Copiou no aplicativo? Volte aqui, toque no campo, segure e escolha Colar.</p></li></ol>
+<li><label for="ccode">Digite o código de 6 números que aparece nele<input id="ccode" type="text" inputmode="numeric" autocomplete="off" data-cod="6" required></label><button class="b" type="button" data-colar="ccode">Colar código</button><p class="avc meta" data-aviso data-dica="No iPhone, aparece um balão com a palavra Colar. Toque nele." role="status">No iPhone, aparece um balão com a palavra Colar. Toque nele.</p></li></ol>
 <button class="b go" id="center">Concluir o cadastro</button>
 <p class="meta">Não mostre esta imagem nem a chave a ninguém. A MUBB nunca pede códigos.</p></form>
 <div id="g-esp" hidden><p>Falta cadastrar o seu aplicativo autenticador, e o cadastro ainda não foi liberado. Fale com a MUBB por ligação.</p><div class="acts"><button class="b" type="button" data-sai>Sair</button></div></div>

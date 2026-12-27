@@ -9,9 +9,14 @@
     const n = (t.match(/\d+/g) || []).find(x => x.length >= 6 && x.length <= m); if (n) return n;
     return ((t.match(/(?:^|\D)(\d{3}[^0-9A-Za-zÀ-ÿ]{1,3}\d{3})(?!\d)/) || ["", ""])[1]).replace(/\D/g, "");
   };
-  // O recado fica embaixo do campo até a pessoa mexer nele. Diz o que houve e o que fazer.
+  // O recado tem lugar fixo na tela quando a página já traz um, para nada andar durante o toque. Fica até a pessoa mexer no campo.
   let usado = ""; window.CODIGO_USADO = t => { usado = t; }; // o código do e-mail já gasto, só para reconhecer se ele for colado de novo
-  const diz = (c, t) => { const l = c.closest("label") || c; let p = l.nextElementSibling; if (!p?.matches("[data-aviso]")) { if (!t) return; p = document.createElement("p"); p.className = "err"; p.dataset.aviso = ""; p.setAttribute("role", "alert"); l.after(p); } p.textContent = t; p.hidden = !t; };
+  const diz = (c, t) => {
+    let p = c.form.querySelector("[data-aviso]"); const n = t || p?.dataset.dica || "";
+    if (!p) { if (!t) return; p = document.createElement("p"); p.dataset.aviso = ""; p.setAttribute("role", "alert"); (c.closest("label") || c).after(p); }
+    if (p.textContent === n) return;
+    p.textContent = n; p.hidden = !n; p.classList.toggle("err", !!t); p.classList.toggle("meta", !t);
+  };
   const seis = c => max(c) === 6, falta = c => c.id === "acode" || c.id === "ccode" ? "O que você copiou não é um código de 6 números. Copie o código no aplicativo e cole de novo, ou digite aqui." : "Não achei um código no que você copiou. Copie só os números e cole de novo, ou digite aqui.";
   const poe = (c, v) => { c.value = v; c.dispatchEvent(new Event("input", { bubbles: true })); };
   const cola = (c, t) => {
@@ -29,11 +34,12 @@
   }, true);
   document.addEventListener("click", async e => {
     const b = e.target.closest?.("[data-colar]"); if (!b) return;
-    const c = document.getElementById(b.dataset.colar); diz(c, "");
-    let t; try { t = await navigator.clipboard.readText(); } catch { return diz(c, "O celular não liberou a colagem. Toque no campo, segure e escolha Colar, ou digite os números."); }
+    const c = document.getElementById(b.dataset.colar); // a leitura vem antes de qualquer mudança na tela: o iPhone só mostra o balão no próprio toque
+    let t; try { t = await navigator.clipboard.readText(); } catch { return diz(c, "O balão Colar não abriu ou fechou. Toque de novo em Colar código, ou digite os números."); }
     cola(c, t);
   });
   // No celular, o campo que ganha foco sozinho depois da espera da rede pode ficar sem ligação com o teclado: ali quem toca é a pessoa.
   window.FOCA_CODIGO = c => { if (toque()) document.activeElement?.blur?.(); else c.focus(); };
-  document.addEventListener("visibilitychange", () => { const a = document.activeElement; if (document.hidden && toque() && a?.matches?.(CAMPO)) a.blur(); });
+  // O código do aplicativo guarda o foco na ida e na volta, para o menu Colar abrir no primeiro toque.
+  document.addEventListener("visibilitychange", () => { const a = document.activeElement; if (document.hidden && toque() && a?.id === "code") a.blur(); });
 })();

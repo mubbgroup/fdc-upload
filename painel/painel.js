@@ -68,7 +68,7 @@ async function gravar(fn, args, msg, errId) {
 
 // ---------- entrada e saída ----------
 const PARTS = ['g-wait', 'g-email', 'g-code', 'g-app', 'g-cad', 'g-esp', 'g-no'];
-function show(id) { $('app').hidden = true; $('gate').hidden = false; PARTS.forEach(p => { $(p).hidden = p !== id; $(p).querySelectorAll('[data-cod]').forEach(c => { c.autocomplete = p === id ? 'one-time-code' : 'off' }) }) } // só o campo à vista pede o código ao celular
+function show(id) { $('gate').classList.toggle('cod', id === 'g-code' || id === 'g-app'); $('app').hidden = true; $('gate').hidden = false; PARTS.forEach(p => { $(p).hidden = p !== id; $(p).querySelectorAll('[data-cod]').forEach(c => { c.autocomplete = p === id ? 'one-time-code' : 'off' }) }) } // só o campo à vista pede o código ao celular
 const gmsg = (t, bad) => { $('g-msg').textContent = t || ''; $('g-msg').className = 'msg' + (bad ? ' err' : '') };
 async function fechar(fica) {
   D = V = BR = null; ST = []; byId = {}; IX = {}; TB = {}; CH = {}; S = vazio(); uid = ''; desenhaFolha(); trava(false); clearTimeout(timer);
@@ -1220,6 +1220,7 @@ for (const t of ['touchend', 'touchcancel']) document.addEventListener(t, () => 
 // Tooltip: abre com o mouse (atraso curto), com o toque e com o teclado; fecha ao sair, ao tocar fora e com Esc
 let abreT = 0, deT = null;
 function mostraDica(a, pe) {
+  if (!D) return; // na entrada não há explicação, e mexer na página durante o toque pode fechar o menu Colar do celular
   const t = $('tip'); clearTimeout(abreT); if (deT) deT.removeAttribute('aria-describedby'); deT = null; if (!a || !a.isConnected) { t.hidden = true; return }
   const o = a.dataset.tt !== undefined ? TT[+a.dataset.tt] : null; t.className = o ? 'rico' : ''; if (o) t.innerHTML = tipHtml(o); else t.textContent = a.dataset.t;
   t.hidden = false; t.classList.toggle('pe', !!pe); if (pe) t.style.left = t.style.top = ''; else perto(t, a.getBoundingClientRect()); a.setAttribute('aria-describedby', 'tip'); deT = a;
