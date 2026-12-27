@@ -231,3 +231,10 @@ select,input:not([type=checkbox]):not([type=file]),textarea{min-height:44px;font
 @media(max-width:767px){.qd4{grid-template-columns:minmax(0,1fr)}.qc.nada{display:none}.al-b .go{flex:1}#folha{place-items:end stretch}.fs{width:100%;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:var(--radius-lg) var(--radius-lg) 0 0}.fs header{padding-left:16px}.fm,.fs footer{padding-left:16px;padding-right:16px}.fs.ent{animation:sobe .22s ease-out}.tkh .meta,.tkr{font-size:14px}.tk>.acts .b{min-height:44px;flex:1}.tkx{font-size:15px}.fs .acts{gap:8px}}
 @keyframes sobe{from{transform:translateY(40px);opacity:.4}}
 .tkh+span .bdg{margin-right:4px}.fs .aviso{display:grid;gap:10px}.fs .aviso .acts .b{background:var(--bg-surface)}
+
+/* Uso do Brain: é o robô do chat, com o canal escrito */
+#nav small{display:block;font-size:12px;font-weight:400;color:var(--nav-text);opacity:.85;line-height:1.3}
+.capa h1:has(.ic){display:flex;align-items:center;gap:12px}.capa h1 .ic{width:30px;height:30px;flex:none;color:var(--fogo-brass)}
+.etqs{display:flex;flex-wrap:wrap;gap:6px}.etq{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);border-radius:14px;padding:3px 10px 3px 8px;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap;color:var(--text-primary)}.etq .ic{width:16px;height:16px;flex:none}.etq.off{border-style:dashed;color:var(--text-secondary)}
+.canais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;list-style:none;padding:0}.canais li{border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--bg-surface-alt);padding:14px 16px}.canais li.off{border-style:dashed;border-color:var(--border-strong);background:none}.canais li :is(.etq,.bdg){vertical-align:middle}.canais li .bdg{margin-left:8px}.canais li p{margin:8px 0 0}.canais li p b{font-size:20px}.canais li p.meta{margin-top:2px}.nota{margin-top:12px}
+@media(max-width:767px){.canais{grid-template-columns:minmax(0,1fr);gap:8px}.capa h1 .ic{width:26px;height:26px}}
