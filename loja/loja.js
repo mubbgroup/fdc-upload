@@ -50,7 +50,7 @@ const T = {
   rede: () => porta('<p class="lead">Não consegui falar com o servidor agora.</p><button class="b go" data-a="recarrega">Tentar de novo</button>'),
   envio: () => porta('<p><b>O código não saiu.</b></p><p class="lead">Volte ao chat e peça outro link.</p>'),
   abrir: () => porta('<p class="lead">Se você pediu este link no chat, toque para continuar. Ele só abre uma vez.</p><button class="b go" data-a="abrir">Abrir meu painel</button>'),
-  codigo: (c, msg) => { porta(`<form id="fcod" class="fl" novalidate><p>Mandei um código para você no <b>${chatDe(c)}</b>.</p><label for="cod">Código de 6 números<input id="cod" class="cp cod" inputmode="numeric" autocomplete="one-time-code" data-cod="6" enterkeyhint="go"></label><button class="b" type="button" data-colar="cod" aria-live="polite">Colar código</button><p class="err" id="ecod" role="alert">${esc(msg || '')}</p><button class="b go">Entrar</button><p class="meta">Só na primeira vez neste celular. Nunca passe o código para ninguém.</p></form>`); canal = c; FOCA_CODIGO($('cod')) },
+  codigo: (c, msg) => { porta(`<form id="fcod" class="fl" novalidate><p>Mandei um código para você no <b>${chatDe(c)}</b>.</p><label for="cod">Código de 6 números<input id="cod" class="cp cod" inputmode="numeric" autocomplete="one-time-code" data-cod="6" enterkeyhint="go"></label><button class="b" type="button" data-colar="cod">Colar código</button><p class="err" id="ecod" role="alert">${esc(msg || '')}</p><button class="b go">Entrar</button><p class="meta">Só na primeira vez neste celular. Nunca passe o código para ninguém.</p></form>`); canal = c; FOCA_CODIGO($('cod')) },
 };
 let linkNovo = '', canal = '', ocupado = false;
 async function carregar() {

@@ -207,7 +207,7 @@ $('g-code').addEventListener('submit', async e => {
   const { error } = await sb.auth.verifyOtp({ email: mail, token, type: 'email' });
   $('enter').disabled = false; $('code').value = '';
   if (error) { errs++; return gmsg(error.status === 429 ? 'Muitas tentativas. Espere alguns minutos.' : 'Código errado ou vencido. Confira ou peça outro.', 1) }
-  abrir();
+  CODIGO_USADO(token); abrir();
 });
 $('again').onclick = () => pedir(mail); $('other').onclick = () => { show('g-email'); gmsg(''); $('email').focus() }; $('leave').onclick = () => sair('');
 

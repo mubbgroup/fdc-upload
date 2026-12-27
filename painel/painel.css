@@ -417,4 +417,5 @@ html{scroll-padding:calc(var(--header-h) + 72px) 0 24px}#aten{scroll-margin-top:
 .fz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0}.fz li{display:grid;gap:4px;align-content:start;padding:14px 16px;border-radius:12px;border:1px dashed var(--border-strong)}.fz .on{border:1px solid var(--fogo-brass);background:var(--bg-surface-alt)}.fz p{color:var(--text-secondary)}
 @media(max-width:767px){.fz{grid-template-columns:minmax(0,1fr)}.dts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Colar código: segundo caminho, só em tela de toque */
+.gcard input[data-cod]{font-size:var(--t6);font-weight:600;letter-spacing:.18em;text-align:center;min-height:60px}.gcard p.so-toque{display:none;margin:0}@media(pointer:coarse){.gcard p.so-toque{display:block}}
 [data-colar]{display:none}@media(pointer:coarse){[data-colar]{display:block;width:100%;min-height:48px;text-align:center}}
