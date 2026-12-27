@@ -68,7 +68,7 @@ async function gravar(fn, args, msg, errId) {
 
 // ---------- entrada e saída ----------
 const PARTS = ['g-wait', 'g-email', 'g-code', 'g-app', 'g-cad', 'g-esp', 'g-no'];
-function show(id) { $('app').hidden = true; $('gate').hidden = false; PARTS.forEach(p => { $(p).hidden = p !== id }) }
+function show(id) { $('app').hidden = true; $('gate').hidden = false; PARTS.forEach(p => { $(p).hidden = p !== id; $(p).querySelectorAll('[data-cod]').forEach(c => { c.autocomplete = p === id ? 'one-time-code' : 'off' }) }) } // só o campo à vista pede o código ao celular
 const gmsg = (t, bad) => { $('g-msg').textContent = t || ''; $('g-msg').className = 'msg' + (bad ? ' err' : '') };
 async function fechar(fica) {
   D = V = BR = null; ST = []; byId = {}; IX = {}; TB = {}; CH = {}; S = vazio(); uid = ''; desenhaFolha(); trava(false); clearTimeout(timer);
@@ -155,7 +155,7 @@ async function segundo() {
   try { r = await rpc('painel_passo') } catch (e) { if (e.message !== 'fim') { show('g-email'); gmsg(e.message, 1) } return }
   erra = 0;
   if (r.p === 'ok') return entra();
-  if (r.p === 'codigo') { limpaQr(); fator = r.f; $('lost-t').hidden = true; show('g-app'); $('acode').focus(); return }
+  if (r.p === 'codigo') { limpaQr(); fator = r.f; $('lost-t').hidden = true; show('g-app'); FOCA_CODIGO($('acode')); return }
   if (r.p === 'cadastrar') return cadastra();
   if (r.p === 'aprovar') return aprova();
   show('g-esp');
@@ -196,7 +196,7 @@ async function pedir(e) {
   if (error && error.status === 429) return gmsg('Muitos pedidos seguidos. Espere alguns minutos e tente de novo.', 1);
   if (error && (!error.status || error.status >= 500)) return gmsg('Não foi possível enviar agora. Tente de novo em alguns minutos.', 1);
   // A resposta é a mesma para e-mail liberado ou não, para a tela não revelar quem tem acesso.
-  mail = e; errs = 0; wait = Date.now() + 60e3; $('to').textContent = e; show('g-code'); gmsg(''); $('code').value = ''; $('code').focus();
+  mail = e; errs = 0; wait = Date.now() + 60e3; $('to').textContent = e; show('g-code'); gmsg(''); $('code').value = ''; FOCA_CODIGO($('code'));
 }
 $('g-email').addEventListener('submit', e => { e.preventDefault(); const v = $('email').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return gmsg('Escreva o seu e-mail do trabalho.', 1); pedir(v) });
 $('g-code').addEventListener('submit', async e => {

@@ -416,3 +416,5 @@ html{scroll-padding:calc(var(--header-h) + 72px) 0 24px}#aten{scroll-margin-top:
 .dts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 24px}.dts li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border-subtle);color:var(--text-secondary)}.dts b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 .fz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0}.fz li{display:grid;gap:4px;align-content:start;padding:14px 16px;border-radius:12px;border:1px dashed var(--border-strong)}.fz .on{border:1px solid var(--fogo-brass);background:var(--bg-surface-alt)}.fz p{color:var(--text-secondary)}
 @media(max-width:767px){.fz{grid-template-columns:minmax(0,1fr)}.dts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Colar código: segundo caminho, só em tela de toque */
+[data-colar]{display:none}@media(pointer:coarse){[data-colar]{display:block;width:100%;min-height:48px;text-align:center}}

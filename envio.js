@@ -89,7 +89,7 @@ function showCodeStep(email) {
   $("sentTo").textContent = email;
   $("emailForm").classList.add("hidden");
   $("codeForm").classList.remove("hidden");
-  $("code").focus();
+  FOCA_CODIGO($("code"));
 }
 
 function friendlySendError(error) {

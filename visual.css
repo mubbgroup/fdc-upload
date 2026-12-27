@@ -27,3 +27,5 @@ button,input{font:inherit;letter-spacing:inherit;color:inherit}button{cursor:poi
 .sbl{display:block;flex:none;width:30px;height:30px;background:var(--marca);-webkit-mask:url(painel/simbolo.svg) center/contain no-repeat;mask:url(painel/simbolo.svg) center/contain no-repeat}
 .bt-tema{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--text-secondary)}.bt-tema:hover{background:var(--bg-surface-alt)}.bt-tema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Colar código: segundo caminho, só em tela de toque */
+[data-colar]{display:none}@media(pointer:coarse){[data-colar]{display:block;width:100%;min-height:48px;text-align:center}}
